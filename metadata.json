@@ -1,0 +1,6 @@
+{
+  "name": "Bola English",
+  "description": "Friendly spoken-English learning app with Mithu for Marathi and Hindi speakers.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}
