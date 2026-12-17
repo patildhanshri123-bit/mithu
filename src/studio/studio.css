@@ -1,0 +1,231 @@
+.studio {
+  max-width: 690px;
+  margin: auto;
+  text-align: center;
+  padding: 20px clamp(14px, 4vw, 36px);
+  color: #154734;
+  font-weight: 600;
+  line-height: 1.55;
+}
+body:has(.studio) {
+  background: radial-gradient(ellipse at 50% 34%, #fffef6, #fff8e9);
+  min-height: 100dvh;
+}
+.studio :is(header, section, footer, form, .actions, strong, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.studio strong {
+  letter-spacing: -1px;
+  font-size: 24px;
+  font-weight: 850;
+}
+.studio button,
+.studio a {
+  cursor: pointer;
+  min-height: 44px;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+.studio button {
+  padding: 0 12px;
+  border-radius: 32px;
+}
+.studio button:hover,
+.studio a:hover {
+  background: #edf2dc;
+}
+.studio section {
+  font-size: 13px;
+  border-top: 1px solid #18453518;
+  margin-top: 12px;
+  padding-top: 6px;
+}
+.studio progress {
+  accent-color: #28834a;
+  width: 58px;
+  height: 9px;
+}
+.garden {
+  width: clamp(210px, 38dvh, 385px);
+  max-width: 95%;
+  aspect-ratio: 1;
+  margin: auto;
+  position: relative;
+  background: radial-gradient(circle, #e3f3bc 0%, #eef6d4 60%, transparent 61%);
+}
+.garden:before {
+  content: "";
+  position: absolute;
+  bottom: 6%;
+  left: 26%;
+  width: 48%;
+  height: 9%;
+  background: radial-gradient(ellipse, #58793344, transparent 70%);
+}
+.garden :is(canvas, img) {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.studio small {
+  display: inline-block;
+  background: #e3f4df;
+  padding: 6px 15px;
+  border-radius: 26px;
+  font-weight: 750;
+  color: #24633d;
+}
+.studio h1 {
+  font-size: clamp(23px, 4vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.23;
+  max-width: 530px;
+  margin: 14px auto;
+  overflow-wrap: anywhere;
+}
+.studio label,
+.studio p {
+  display: block;
+  margin: 12px auto;
+  color: #506452;
+  max-width: 435px;
+}
+.studio label {
+  font-size: 13px;
+  font-weight: 500;
+}
+.studio input {
+  accent-color: #176648;
+}
+.studio .actions,
+.studio footer {
+  justify-content: center;
+  gap: 14px;
+  margin: 18px auto;
+}
+.studio .actions button,
+.studio form,
+.studio header button {
+  background: white;
+  box-shadow: 0 4px 16px #4535090c;
+  border: 1px solid #eee8d6;
+}
+.studio .actions button {
+  height: 52px;
+  min-width: 52px;
+  font-size: 16px;
+}
+.studio button.primary {
+  background: #126948;
+  color: white;
+  padding: 0 22px;
+  box-shadow: 0 6px 18px #14452b20;
+}
+.studio button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.studio form {
+  margin: auto;
+  max-width: 430px;
+  padding: 3px 7px 3px 20px;
+  border-radius: 30px;
+}
+.studio form input {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+.studio a {
+  display: grid;
+  place-items: center;
+}
+.studio dialog {
+  margin: auto;
+  max-width: 94%;
+  border-radius: 24px;
+  padding: 30px;
+  color: inherit;
+}
+.studio dialog::backdrop {
+  background: #092d2280;
+}
+.studio dialog button {
+  margin: 12px auto;
+}
+.studio h2 {
+  font-size: 24px;
+  font-weight: bold;
+}
+.studio select {
+  padding: 10px;
+  background: #eef6d4;
+}
+@media (max-width: 400px) {
+  .studio progress {
+    display: none;
+  }
+  .studio footer,
+  .studio .actions {
+    gap: 5px;
+  }
+  .studio button {
+    padding: 0 7px;
+  }
+  .studio {
+    padding-top: 8px;
+  }
+}
+
+.studio .lesson {
+  font-size: 14px;
+  color: #406550;
+}
+.studio h1 {
+  color: #0b3829;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.studio .translation {
+  font-size: clamp(19px, 3vw, 23px);
+  color: #21583e;
+  font-weight: 650;
+  line-height: 1.55;
+}
+.studio .choices {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.studio .choices button {
+  background: #f1f7df;
+  border: 1px solid #b4c9a0;
+}
+.studio .skip,
+.studio .rewards {
+  margin: 0 auto;
+}
+.studio .notice {
+  font-size: 15px;
+  color: #723e13;
+}
+.studio .garden {
+  width: clamp(185px, 31dvh, 330px);
+}
+.studio dialog {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.studio button:focus-visible,
+.studio input:focus-visible {
+  outline: 3px solid #946412;
+  outline-offset: 3px;
+}
