@@ -1,0 +1,382 @@
+{
+  "version": 1,
+  "target_language": "en",
+  "levels": [
+    {
+      "id": "level_1",
+      "order": 1,
+      "titleKey": "level_1_title",
+      "descriptionKey": "level_1_desc",
+      "units": [
+        {
+          "id": "level_1_unit_1",
+          "titleKey": "level_1_unit_1_title",
+          "activities": [
+            {
+              "id": "act_l1_u1_1",
+              "type": "conversation_turn",
+              "sentenceId": "l1_u1_s1",
+              "targetText": "How are you?",
+              "passThreshold": 0.8,
+              "answerVariants": [
+                "I'm fine",
+                "I am fine",
+                "I'm good",
+                "I am good",
+                "fine, thank you",
+                "I am fine, thank you",
+                "good, thank you",
+                "I'm doing well",
+                "very well"
+              ]
+            },
+            {
+              "id": "act_l1_u1_2",
+              "type": "repeat_sentence",
+              "sentenceId": "l1_u1_s2",
+              "targetText": "Good night.",
+              "passThreshold": 0.8,
+              "answerVariants": ["good night", "goodnight"]
+            },
+            {
+              "id": "act_l1_u1_3",
+              "type": "repeat_sentence",
+              "sentenceId": "l1_u1_s3",
+              "targetText": "How can I help you?",
+              "passThreshold": 0.8,
+              "answerVariants": ["how can i help you", "how may i help you"]
+            },
+            {
+              "id": "act_l1_u1_4",
+              "type": "repeat_sentence",
+              "sentenceId": "l1_u1_s4",
+              "targetText": "How old are you?",
+              "passThreshold": 0.8,
+              "answerVariants": ["how old are you", "how old r you"]
+            },
+            {
+              "id": "act_l1_u1_5",
+              "type": "repeat_sentence",
+              "sentenceId": "l1_u1_s5",
+              "targetText": "Good morning! Have a nice day.",
+              "passThreshold": 0.8,
+              "answerVariants": ["good morning have a nice day", "good morning have a good day"]
+            }
+          ]
+        },
+        {
+          "id": "level_1_unit_2",
+          "titleKey": "level_1_unit_2_title",
+          "activities": [
+            {
+              "id": "act_l1_u2_1",
+              "type": "repeat_sentence",
+              "sentenceId": "l1_u2_s1",
+              "targetText": "What is your name?",
+              "passThreshold": 0.8,
+              "answerVariants": ["what is your name", "whats your name", "what's your name"]
+            },
+            {
+              "id": "act_l1_u2_2",
+              "type": "repeat_sentence",
+              "sentenceId": "l1_u2_s2",
+              "targetText": "I am learning English.",
+              "passThreshold": 0.8,
+              "answerVariants": ["i am learning english", "i'm learning english", "im learning english"]
+            },
+            {
+              "id": "act_l1_u2_3",
+              "type": "repeat_sentence",
+              "sentenceId": "l1_u2_s3",
+              "targetText": "Please speak slowly.",
+              "passThreshold": 0.8,
+              "answerVariants": ["please speak slowly", "speak slowly please"]
+            },
+            {
+              "id": "act_l1_u2_4",
+              "type": "repeat_sentence",
+              "sentenceId": "l1_u2_s4",
+              "targetText": "Thank you very much.",
+              "passThreshold": 0.8,
+              "answerVariants": ["thank you very much", "thank you so much", "thanks very much"]
+            },
+            {
+              "id": "act_l1_u2_5",
+              "type": "repeat_sentence",
+              "sentenceId": "l1_u2_s5",
+              "targetText": "See you tomorrow.",
+              "passThreshold": 0.8,
+              "answerVariants": ["see you tomorrow", "see u tomorrow"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "level_2",
+      "order": 2,
+      "titleKey": "level_2_title",
+      "descriptionKey": "level_2_desc",
+      "units": [
+        {
+          "id": "level_2_unit_1",
+          "titleKey": "level_2_unit_1_title",
+          "activities": [
+            {
+              "id": "act_l2_u1_1",
+              "type": "repeat_sentence",
+              "sentenceId": "l2_u1_s1",
+              "targetText": "How much does this cost?",
+              "passThreshold": 0.8,
+              "answerVariants": ["how much does this cost", "how much is this"]
+            },
+            {
+              "id": "act_l2_u1_2",
+              "type": "repeat_sentence",
+              "sentenceId": "l2_u1_s2",
+              "targetText": "Where is the nearest station?",
+              "passThreshold": 0.8,
+              "answerVariants": ["where is the nearest station", "wheres the nearest station"]
+            },
+            {
+              "id": "act_l2_u1_3",
+              "type": "repeat_sentence",
+              "sentenceId": "l2_u1_s3",
+              "targetText": "Can I pay by phone?",
+              "passThreshold": 0.8,
+              "answerVariants": ["can i pay by phone", "can i pay online", "can i pay with phone"]
+            },
+            {
+              "id": "act_l2_u1_4",
+              "type": "repeat_sentence",
+              "sentenceId": "l2_u1_s4",
+              "targetText": "Please give me two tickets.",
+              "passThreshold": 0.8,
+              "answerVariants": ["please give me two tickets", "please give me 2 tickets", "give me two tickets please"]
+            },
+            {
+              "id": "act_l2_u1_5",
+              "type": "repeat_sentence",
+              "sentenceId": "l2_u1_s5",
+              "targetText": "I did not understand that.",
+              "passThreshold": 0.8,
+              "answerVariants": ["i did not understand that", "i didn't understand that", "i didnt understand that"]
+            }
+          ]
+        },
+        {
+          "id": "level_2_unit_2",
+          "titleKey": "level_2_unit_2_title",
+          "activities": [
+            {
+              "id": "act_l2_u2_1",
+              "type": "repeat_sentence",
+              "sentenceId": "l2_u2_s1",
+              "targetText": "Could you repeat that please?",
+              "passThreshold": 0.8,
+              "answerVariants": ["could you repeat that please", "can you repeat that please"]
+            },
+            {
+              "id": "act_l2_u2_2",
+              "type": "repeat_sentence",
+              "sentenceId": "l2_u2_s2",
+              "targetText": "I will call you back later.",
+              "passThreshold": 0.8,
+              "answerVariants": ["i will call you back later", "i'll call you back later", "ill call you back later"]
+            },
+            {
+              "id": "act_l2_u2_3",
+              "type": "repeat_sentence",
+              "sentenceId": "l2_u2_s3",
+              "targetText": "What time does the shop open?",
+              "passThreshold": 0.8,
+              "answerVariants": ["what time does the shop open", "when does the shop open"]
+            },
+            {
+              "id": "act_l2_u2_4",
+              "type": "repeat_sentence",
+              "sentenceId": "l2_u2_s4",
+              "targetText": "I am on my way right now.",
+              "passThreshold": 0.8,
+              "answerVariants": ["i am on my way right now", "i'm on my way right now", "im on my way right now"]
+            },
+            {
+              "id": "act_l2_u2_5",
+              "type": "repeat_sentence",
+              "sentenceId": "l2_u2_s5",
+              "targetText": "Let me check and tell you.",
+              "passThreshold": 0.8,
+              "answerVariants": ["let me check and tell you", "let me check and let you know"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "level_3",
+      "order": 3,
+      "titleKey": "level_3_title",
+      "descriptionKey": "level_3_desc",
+      "units": [
+        {
+          "id": "level_3_unit_1",
+          "titleKey": "level_3_unit_1_title",
+          "activities": [
+            {
+              "id": "act_l3_u1_1",
+              "type": "repeat_sentence",
+              "sentenceId": "l3_u1_s1",
+              "targetText": "I have three years of experience.",
+              "passThreshold": 0.8,
+              "answerVariants": ["i have three years of experience", "i have 3 years of experience"]
+            },
+            {
+              "id": "act_l3_u1_2",
+              "type": "repeat_sentence",
+              "sentenceId": "l3_u1_s2",
+              "targetText": "Could we schedule a meeting tomorrow?",
+              "passThreshold": 0.8,
+              "answerVariants": ["could we schedule a meeting tomorrow", "can we schedule a meeting tomorrow"]
+            },
+            {
+              "id": "act_l3_u1_3",
+              "type": "repeat_sentence",
+              "sentenceId": "l3_u1_s3",
+              "targetText": "I am excited to learn new skills.",
+              "passThreshold": 0.8,
+              "answerVariants": ["i am excited to learn new skills", "i'm excited to learn new skills", "im excited to learn new skills"]
+            },
+            {
+              "id": "act_l3_u1_4",
+              "type": "repeat_sentence",
+              "sentenceId": "l3_u1_s4",
+              "targetText": "Please let me know if you need anything.",
+              "passThreshold": 0.8,
+              "answerVariants": ["please let me know if you need anything", "let me know if you need anything"]
+            },
+            {
+              "id": "act_l3_u1_5",
+              "type": "repeat_sentence",
+              "sentenceId": "l3_u1_s5",
+              "targetText": "I will finish this work by evening.",
+              "passThreshold": 0.8,
+              "answerVariants": ["i will finish this work by evening", "i'll finish this work by evening", "ill finish this work by evening"]
+            }
+          ]
+        },
+        {
+          "id": "level_3_unit_2",
+          "titleKey": "level_3_unit_2_title",
+          "activities": [
+            {
+              "id": "act_l3_u2_1",
+              "type": "repeat_sentence",
+              "sentenceId": "l3_u2_s1",
+              "targetText": "In my opinion, this plan works better.",
+              "passThreshold": 0.8,
+              "answerVariants": ["in my opinion this plan works better", "i think this plan works better"]
+            },
+            {
+              "id": "act_l3_u2_2",
+              "type": "repeat_sentence",
+              "sentenceId": "l3_u2_s2",
+              "targetText": "Excuse me, where is the boarding gate?",
+              "passThreshold": 0.8,
+              "answerVariants": ["excuse me where is the boarding gate", "where is the boarding gate"]
+            },
+            {
+              "id": "act_l3_u2_3",
+              "type": "repeat_sentence",
+              "sentenceId": "l3_u2_s3",
+              "targetText": "I need an appointment with the doctor.",
+              "passThreshold": 0.8,
+              "answerVariants": ["i need an appointment with the doctor", "i want an appointment with the doctor"]
+            },
+            {
+              "id": "act_l3_u2_4",
+              "type": "repeat_sentence",
+              "sentenceId": "l3_u2_s4",
+              "targetText": "Thank you for giving me this opportunity.",
+              "passThreshold": 0.8,
+              "answerVariants": ["thank you for giving me this opportunity", "thanks for giving me this opportunity"]
+            },
+            {
+              "id": "act_l3_u2_5",
+              "type": "repeat_sentence",
+              "sentenceId": "l3_u2_s5",
+              "targetText": "Practicing every day makes speaking much easier.",
+              "passThreshold": 0.8,
+              "answerVariants": [
+                "practicing every day makes speaking much easier",
+                "practising every day makes speaking much easier",
+                "practice every day makes speaking much easier"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "id": "sentences",
+      "titleKey": "track_sentences_title",
+      "descriptionKey": "track_sentences_desc",
+      "activityType": "repeat_sentence",
+      "active": true
+    },
+    {
+      "id": "vocabulary",
+      "titleKey": "track_vocabulary_title",
+      "descriptionKey": "track_vocabulary_desc",
+      "activityType": "vocabulary_quiz",
+      "active": false,
+      "sampleSchema": {
+        "type": "vocabulary_quiz",
+        "wordId": "vocab_01",
+        "prompt": "Choose the English word for 'बाजार'",
+        "options": ["Market", "Hospital", "Station"]
+      }
+    },
+    {
+      "id": "grammar",
+      "titleKey": "track_grammar_title",
+      "descriptionKey": "track_grammar_desc",
+      "activityType": "grammar_builder",
+      "active": false,
+      "sampleSchema": {
+        "type": "grammar_builder",
+        "pattern": "Subject + am/is/are + verb-ing",
+        "prompt": "Build a sentence about what you are doing right now"
+      }
+    },
+    {
+      "id": "situations",
+      "titleKey": "track_situations_title",
+      "descriptionKey": "track_situations_desc",
+      "activityType": "roleplay_dialogue",
+      "active": false,
+      "subTopics": ["market", "airport", "hospital", "job_interview"],
+      "sampleSchema": {
+        "type": "roleplay_dialogue",
+        "scene": "market",
+        "turns": [
+          { "speaker": "mithu", "line": "How much are the fresh mangoes?" },
+          { "speaker": "learner", "expectedIntent": "ask_price_or_bargain" }
+        ]
+      }
+    },
+    {
+      "id": "accent",
+      "titleKey": "track_accent_title",
+      "descriptionKey": "track_accent_desc",
+      "activityType": "accent_drill",
+      "active": false,
+      "sampleSchema": {
+        "type": "accent_drill",
+        "focusPhoneme": "/v/ vs /w/",
+        "minimalPairs": [["vest", "west"], ["vine", "wine"]]
+      }
+    }
+  ]
+}

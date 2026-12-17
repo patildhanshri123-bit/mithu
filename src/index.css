@@ -1,0 +1,445 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    --font-devanagari: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #FFF7E8;
+    color: #23304A;
+    margin: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-devanagari {
+  font-family: var(--font-devanagari);
+}
+
+/* Mithu Mascot CSS Animations */
+@keyframes mithu-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes mithu-hop {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  25% {
+    transform: translateY(-14px) scaleY(1.04);
+  }
+  55% {
+    transform: translateY(0px) scaleY(0.95);
+  }
+  75% {
+    transform: translateY(-6px) scaleY(1.02);
+  }
+}
+
+@keyframes mithu-tilt-listen {
+  0%, 100% {
+    transform: rotate(-4deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(-7deg) translateY(-2px);
+  }
+}
+
+@keyframes mithu-tilt-retry {
+  0%, 100% {
+    transform: rotate(5deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes mithu-think {
+  0%, 100% {
+    transform: rotate(-3deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(2deg) translateY(-3px);
+  }
+}
+
+@keyframes mithu-wave-wing {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes mithu-point-wing {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(4px) rotate(10deg);
+  }
+}
+
+@keyframes mithu-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes mithu-pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+@keyframes mithu-confetti-fall {
+  0% {
+    transform: translateY(-8px) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(38px) rotate(180deg) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes mithu-sleep-z {
+  0% {
+    transform: translate(0, 0) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(14px, -24px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.mithu-anim-bob {
+  animation: mithu-bob 2.8s ease-in-out infinite;
+}
+
+.mithu-anim-hop {
+  animation: mithu-hop 0.85s ease-in-out infinite;
+}
+
+.mithu-anim-listen {
+  animation: mithu-tilt-listen 2s ease-in-out infinite;
+}
+
+.mithu-anim-retry {
+  animation: mithu-tilt-retry 2.4s ease-in-out infinite;
+}
+
+.mithu-anim-think {
+  animation: mithu-think 2.4s ease-in-out infinite;
+}
+
+.mithu-anim-wave-wing {
+  transform-origin: 68px 136px;
+  animation: mithu-wave-wing 1.1s ease-in-out infinite;
+}
+
+.mithu-anim-point-wing {
+  transform-origin: 152px 138px;
+  animation: mithu-point-wing 1.2s ease-in-out infinite;
+}
+
+.mithu-anim-blink {
+  transform-origin: center 88px;
+  animation: mithu-blink 4.2s ease-in-out infinite;
+}
+
+.mithu-anim-pulse-ring {
+  animation: mithu-pulse-ring 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.mithu-anim-confetti {
+  animation: mithu-confetti-fall 1.6s ease-out infinite;
+}
+
+.mithu-anim-sleep-z {
+  animation: mithu-sleep-z 2.4s ease-out infinite;
+}
+
+/* Idle Life Loop GPU-friendly animations (transform + opacity only) */
+@keyframes mithu-idle-breathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes mithu-idle-breathe-reduced {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+
+@keyframes mithu-idle-slow-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes mithu-idle-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes mithu-idle-head-tilt {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-4deg);
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes mithu-idle-look-left {
+  0%, 100% {
+    transform: translateX(0px) rotate(0deg);
+  }
+  32% {
+    transform: translateX(-8px) rotate(-2.8deg);
+  }
+  68% {
+    transform: translateX(4px) rotate(1.8deg);
+  }
+}
+
+@keyframes mithu-idle-look-right {
+  0%, 100% {
+    transform: translateX(0px) rotate(0deg);
+  }
+  32% {
+    transform: translateX(8px) rotate(2.8deg);
+  }
+  68% {
+    transform: translateX(-4px) rotate(-1.8deg);
+  }
+}
+
+@keyframes mithu-idle-tiny-hop {
+  0%, 100% {
+    transform: translateY(0px) scale(1, 1);
+  }
+  16% {
+    transform: translateY(2px) scale(1.04, 0.95);
+  }
+  48% {
+    transform: translateY(-16px) scale(0.97, 1.04);
+  }
+  76% {
+    transform: translateY(2px) scale(1.03, 0.96);
+  }
+}
+
+@keyframes mithu-idle-fake-blink {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.97);
+  }
+}
+
+@keyframes mithu-shadow-breathe {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.14;
+  }
+  50% {
+    transform: scaleX(1.03) scaleY(1.02);
+    opacity: 0.16;
+  }
+}
+
+@keyframes mithu-shadow-bob {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.15;
+  }
+  50% {
+    transform: scaleX(0.92) scaleY(0.92);
+    opacity: 0.11;
+  }
+}
+
+@keyframes mithu-shadow-hop {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.15;
+  }
+  16% {
+    transform: scaleX(1.06) scaleY(1.04);
+    opacity: 0.18;
+  }
+  48% {
+    transform: scaleX(0.7) scaleY(0.75);
+    opacity: 0.07;
+  }
+  76% {
+    transform: scaleX(1.05) scaleY(1.03);
+    opacity: 0.17;
+  }
+}
+
+.mithu-idle-breathe {
+  transform-origin: center bottom;
+  animation: mithu-idle-breathe 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mithu-idle-slow-bob {
+  animation: mithu-idle-slow-bob 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mithu-idle-bob {
+  animation-name: mithu-idle-bob;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+
+.mithu-idle-head-tilt {
+  transform-origin: center 65%;
+  animation-name: mithu-idle-head-tilt;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+
+.mithu-idle-look-left {
+  transform-origin: center bottom;
+  animation-name: mithu-idle-look-left;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+
+.mithu-idle-look-right {
+  transform-origin: center bottom;
+  animation-name: mithu-idle-look-right;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+
+.mithu-idle-tiny-hop {
+  transform-origin: center bottom;
+  animation-name: mithu-idle-tiny-hop;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+
+.mithu-idle-fake-blink {
+  transform-origin: center 45%;
+  animation-name: mithu-idle-fake-blink;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+
+.mithu-shadow-breathe {
+  animation: mithu-shadow-breathe 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.mithu-shadow-bob {
+  animation-name: mithu-shadow-bob;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.mithu-shadow-hop {
+  animation-name: mithu-shadow-hop;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.mithu-animations-paused,
+.mithu-animations-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mithu-anim-bob,
+  .mithu-anim-hop,
+  .mithu-anim-listen,
+  .mithu-anim-retry,
+  .mithu-anim-think,
+  .mithu-anim-wave-wing,
+  .mithu-anim-point-wing,
+  .mithu-anim-blink,
+  .mithu-anim-pulse-ring,
+  .mithu-anim-confetti,
+  .mithu-anim-sleep-z,
+  .mithu-idle-slow-bob,
+  .mithu-idle-bob,
+  .mithu-idle-head-tilt,
+  .mithu-idle-look-left,
+  .mithu-idle-look-right,
+  .mithu-idle-tiny-hop,
+  .mithu-idle-fake-blink,
+  .mithu-shadow-bob,
+  .mithu-shadow-hop {
+    animation: none !important;
+  }
+
+  .mithu-idle-breathe {
+    animation: mithu-idle-breathe-reduced 4.6s ease-in-out infinite !important;
+  }
+}
+

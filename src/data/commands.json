@@ -1,0 +1,863 @@
+{
+  "version": 1,
+  "wakeWords": [
+    "mithu",
+    "mithoo",
+    "meethu",
+    "mitthu",
+    "mittu",
+    "methu",
+    "mitha",
+    "मिठू",
+    "मिथू",
+    "मिट्ठू",
+    "मित्तू",
+    "मीठू",
+    "मिठु",
+    "मिथु"
+  ],
+  "commands": [
+    {
+      "id": "change_language_hi",
+      "action": "change_language",
+      "params": { "language": "hi" },
+      "phrases": {
+        "mr": [
+          "हिंदी मधून बोल",
+          "हिन्दी मधून बोल",
+          "हींदी मधून बोल",
+          "हिंदी मध्ये बोल",
+          "हिन्दी मध्ये बोल",
+          "हिंदी भाषेत बोल",
+          "हिन्दी भाषेत बोल",
+          "आता माझ्याशी हिंदी मधून बोल",
+          "आता माझ्याशी हिन्दी मधून बोल",
+          "आता माझ्याशी हींदी मधून बोल",
+          "आता हिंदीत बोल",
+          "आता हिन्दीत बोल",
+          "माझ्याशी हिंदीत बोल",
+          "माझ्याशी हिन्दीत बोल",
+          "आता माझ्याशी हिंदीत बोल",
+          "हिंदीत बोल",
+          "हिन्दीत बोल",
+          "हींदीत बोल",
+          "हिंदी भाषा लाव",
+          "हिंदी कर",
+          "हिन्दी कर",
+          "hindit bol",
+          "hindi madhun bol",
+          "hindi madhe bol",
+          "hindi bhashet bol",
+          "aata majhyashi hindi madhun bol",
+          "aata hindit bol",
+          "majhyashi hindit bol"
+        ],
+        "hi": [
+          "हिंदी में बोलो",
+          "हिन्दी में बोलो",
+          "हींदी में बोलो",
+          "हिंदी में बात करो",
+          "हिन्दी में बात करो",
+          "मुझसे हिंदी में बात करो",
+          "अब मुझसे हिंदी में बात करो",
+          "अब मुझसे हिन्दी में बात करो",
+          "अब मुझसे हींदी में बात करो",
+          "हिंदी भाषा में बोलो",
+          "हिन्दी भाषा में बोलो",
+          "अब हिंदी में बोलो",
+          "अब हिन्दी में बोलो",
+          "भाषा हिंदी करो",
+          "हिंदी लगाओ",
+          "hindi mein bolo",
+          "hindi me bolo",
+          "hindi mein baat karo",
+          "ab mujhse hindi mein baat karo",
+          "hindi bhasha mein bolo"
+        ],
+        "en": [
+          "speak in hindi",
+          "speak to me in hindi",
+          "talk to me in hindi",
+          "talk in hindi",
+          "switch to hindi",
+          "change language to hindi",
+          "hindi please",
+          "use hindi",
+          "स्पीक इन हिंदी",
+          "स्पीक टू मी इन हिंदी",
+          "टॉक इन हिंदी",
+          "चेंज लैंग्वेज टू हिंदी",
+          "स्विच टू हिंदी"
+        ]
+      }
+    },
+    {
+      "id": "change_language_mr",
+      "action": "change_language",
+      "params": { "language": "mr" },
+      "phrases": {
+        "mr": [
+          "मराठी मधून बोल",
+          "मराठी मध्ये बोल",
+          "मराठी भाषेत बोल",
+          "आता माझ्याशी मराठी मधून बोल",
+          "आता मराठीत बोल",
+          "माझ्याशी मराठीत बोल",
+          "आता माझ्याशी मराठीत बोल",
+          "मराठीत बोल",
+          "मराठित बोल",
+          "मराठी भाषा लाव",
+          "मराठी कर",
+          "marathit bol",
+          "marathi madhun bol",
+          "marathi madhe bol",
+          "marathi bhashet bol",
+          "aata majhyashi marathi madhun bol",
+          "aata marathit bol",
+          "majhyashi marathit bol"
+        ],
+        "hi": [
+          "मराठी में बोलो",
+          "बात करो मराठी में",
+          "मराठी में बात करो",
+          "मुझसे मराठी में बात करो",
+          "अब मुझसे मराठी में बात करो",
+          "मराठी भाषा में बोलो",
+          "अब मराठी में बोलो",
+          "भाषा मराठी करो",
+          "marathi mein bolo",
+          "marathi me bolo",
+          "baat karo marathi mein",
+          "ab mujhse marathi mein baat karo",
+          "marathi bhasha mein bolo"
+        ],
+        "en": [
+          "speak in marathi",
+          "speak to me in marathi",
+          "talk to me in marathi",
+          "talk in marathi",
+          "switch to marathi",
+          "change language to marathi",
+          "marathi please",
+          "use marathi",
+          "स्पीक इन मराठी",
+          "स्पीक टू मी इन मराठी",
+          "टॉक इन मराठी",
+          "चेंज लैंग्वेज टू मराठी",
+          "स्विच टू मराठी"
+        ]
+      }
+    },
+    {
+      "id": "change_language_en",
+      "action": "change_language",
+      "params": { "language": "en" },
+      "phrases": {
+        "mr": [
+          "इंग्रजी मधून बोल",
+          "इंग्रजी मध्ये बोल",
+          "इंग्रजी भाषेत बोल",
+          "आता माझ्याशी इंग्रजी मधून बोल",
+          "आता इंग्रजीत बोल",
+          "माझ्याशी इंग्रजीत बोल",
+          "इंग्रजीत बोल",
+          "इग्रजीत बोल",
+          "इंग्लिश मधून बोल",
+          "इंग्लिश मध्ये बोल",
+          "इंग्लिश भाषेत बोल",
+          "आता माझ्याशी इंग्लिश मधून बोल",
+          "आता इंग्लिश मध्ये बोल",
+          "माझ्याशी इंग्लिश मधून बोल",
+          "इंग्लिश बोल",
+          "इंगलिश मधून बोल",
+          "इंगलिश मध्ये बोल",
+          "ingrajit bol",
+          "english madhun bol",
+          "english madhe bol",
+          "english bhashet bol",
+          "aata majhyashi english madhun bol"
+        ],
+        "hi": [
+          "अंग्रेज़ी में बोलो",
+          "अंग्रेजी में बोलो",
+          "अंग्रेज़ी में बात करो",
+          "अंग्रेजी में बात करो",
+          "अब मुझसे अंग्रेजी में बात करो",
+          "अब मुझसे अंग्रेज़ी में बात करो",
+          "अब मुझसे इंग्लिश में बात करो",
+          "अंग्रेजी भाषा में बोलो",
+          "अंग्रेज़ी भाषा में बोलो",
+          "इंग्लिश भाषा में बोलो",
+          "इंग्लिश में बोलो",
+          "इंगलिश में बोलो",
+          "इंग्लिश में बात करो",
+          "इंग्लिश बोलो",
+          "angrezi mein bolo",
+          "english mein bolo",
+          "english me bolo",
+          "ab mujhse english mein baat karo",
+          "ab mujhse angrezi mein baat karo"
+        ],
+        "en": [
+          "speak in english",
+          "speak to me in english",
+          "talk to me in english",
+          "talk in english",
+          "switch to english",
+          "change language to english",
+          "english only",
+          "स्पीक इन इंग्लिश",
+          "स्पीक टू मी इन इंग्लिश",
+          "टॉक इन इंग्लिश",
+          "चेंज लैंग्वेज टू इंग्लिश",
+          "स्विच टू इंग्लिश"
+        ]
+      }
+    },
+    {
+      "id": "show_progress",
+      "action": "show_progress",
+      "phrases": {
+        "mr": [
+          "माझी प्रगती दाखव",
+          "प्रगती दाखव",
+          "प्रगती दाखवशील का",
+          "माझी प्रगती दाखवशील का",
+          "माझी प्रगती दाखव ना",
+          "किती झालं",
+          "माझं किती झालं",
+          "किती वाक्यं झाली",
+          "किती अभ्यास झाला",
+          "मी किती पुढे गेलोय",
+          "मी किती पुढे गेलेय",
+          "मी किती शिकलोय",
+          "मी किती शिकलेय",
+          "माझा स्कोर दाखव",
+          "प्रोग्रेस दाखव",
+          "majhi pragati dakhav",
+          "pragati dakhav",
+          "progress dakhav",
+          "kiti jhala",
+          "kiti zala"
+        ],
+        "hi": [
+          "मेरी प्रगति दिखाओ",
+          "प्रगति दिखाओ",
+          "प्रगति दिखाओगे क्या",
+          "मेरी प्रगति दिखा दो",
+          "कितना हुआ",
+          "मेरा कितना हुआ",
+          "कितने वाक्य हुए",
+          "कितना अभ्यास हुआ",
+          "मैं कितना आगे बढ़ा हूँ",
+          "मैं कितना आगे बढ़ी हूँ",
+          "मैंने कितना सीखा है",
+          "प्रोग्रेस दिखाओ",
+          "मेरा प्रोग्रेस दिखाओ",
+          "meri pragati dikhao",
+          "pragati dikhao",
+          "progress dikhao",
+          "mera progress dikhao",
+          "kitna hua"
+        ],
+        "en": [
+          "show progress",
+          "my progress",
+          "show my progress",
+          "how much did i finish",
+          "how am i doing",
+          "शो प्रोग्रेस",
+          "माय प्रोग्रेस",
+          "शो माय प्रोग्रेस"
+        ]
+      }
+    },
+    {
+      "id": "pause",
+      "action": "pause",
+      "phrases": {
+        "mr": [
+          "थांब",
+          "थोडं थांब",
+          "जरा थांब",
+          "थोडं थांबशील का",
+          "जरा थांबशील का",
+          "एक मिनिट थांब",
+          "प्लीज थांब",
+          "पॉज कर",
+          "पॉझ कर",
+          "थांबा",
+          "thamb",
+          "thoda thamb",
+          "jara thamb",
+          "ek minute thamb"
+        ],
+        "hi": [
+          "रुको",
+          "थोड़ा रुको",
+          "रुको ज़रा",
+          "जरा रुको",
+          "रुक जाओ",
+          "अभी रुको",
+          "थोड़ा रुको ना",
+          "एक मिनट रुको",
+          "थोड़ी देर रुको",
+          "पॉज़ करो",
+          "पॉज करो",
+          "ruko",
+          "thoda ruko",
+          "ruko jara",
+          "ruk jao"
+        ],
+        "en": [
+          "pause",
+          "wait",
+          "hold on",
+          "take a break",
+          "पॉज",
+          "पॉज़",
+          "वेट"
+        ]
+      }
+    },
+    {
+      "id": "resume",
+      "action": "resume",
+      "phrases": {
+        "mr": [
+          "पुढे चल",
+          "चला पुढे",
+          "सुरू कर",
+          "पुन्हा सुरू कर",
+          "चालू कर",
+          "चालू कर ना",
+          "पुढे जाऊया",
+          "पुढे जाऊया का",
+          "पुढे चालू ठेव",
+          "पुढे बोल",
+          "आता पुढे बोल",
+          "pudhe chal",
+          "pude chal",
+          "suru kar",
+          "chalu kar"
+        ],
+        "hi": [
+          "चलो आगे",
+          "आगे चलो",
+          "अब आगे चलो",
+          "शुरू करो",
+          "फिर से शुरू करो",
+          "चालू करो",
+          "आगे बढ़ो",
+          "चलो आगे बढ़ो",
+          "जारी रखो",
+          "chalo aage",
+          "aage chalo",
+          "shuru karo",
+          "aage badho"
+        ],
+        "en": [
+          "resume",
+          "continue",
+          "keep going",
+          "start again",
+          "unpause",
+          "रिज्यूम",
+          "रिज़्यूम",
+          "कंटिन्यू"
+        ]
+      }
+    },
+    {
+      "id": "stop_talking",
+      "action": "stop_talking",
+      "phrases": {
+        "mr": [
+          "गप्प बस",
+          "आता गप्प बस ना",
+          "आता बोलू नकोस",
+          "शांत बस",
+          "थोडं शांत बसशील का",
+          "बोलणं बंद कर",
+          "कृपया बोलणं थांबव",
+          "गप्प रहा",
+          "शांत रहा",
+          "gappa bas",
+          "aata bolu nakos",
+          "bolna band kar",
+          "shant bas"
+        ],
+        "hi": [
+          "चुप हो जाओ",
+          "प्लीज़ चुप हो जाओ",
+          "अब मत बोलो",
+          "अभी मत बोलो ना",
+          "शांत हो जाओ",
+          "थोड़ी देर चुप रहो",
+          "बोलना बंद करो",
+          "कृपया बोलना बंद करो",
+          "चुप रहो",
+          "chup ho jao",
+          "ab mat bolo",
+          "chup raho",
+          "bolna band karo"
+        ],
+        "en": [
+          "stop talking",
+          "be quiet",
+          "quiet",
+          "mute",
+          "silence",
+          "स्टॉप टॉकिंग",
+          "बी क्वाइट",
+          "म्यूट"
+        ]
+      }
+    },
+    {
+      "id": "repeat",
+      "action": "repeat",
+      "phrases": {
+        "mr": [
+          "पुन्हा सांग",
+          "परत सांग",
+          "पुन्हा बोल",
+          "परत बोल",
+          "अजून एकदा सांग",
+          "पुन्हा एकदा सांग",
+          "पुन्हा एकदा सांगशील का",
+          "परत एकदा बोल ना",
+          "अजून एकदा बोल",
+          "punha sang",
+          "parat sang",
+          "punha ekda sang",
+          "punha bol"
+        ],
+        "hi": [
+          "फिर से बोलो",
+          "दोबारा बोलो",
+          "फिर से बताओ",
+          "दोबारा बताइए",
+          "एक बार फिर बोलो",
+          "फिर से एक बार बोलो",
+          "एक बार और बोलो ना",
+          "कृपया फिर से बोलो",
+          "दोहराओ",
+          "phir se bolo",
+          "fir se bolo",
+          "ek baar aur bolo",
+          "dobara bolo"
+        ],
+        "en": [
+          "repeat",
+          "say it again",
+          "say that again",
+          "repeat please",
+          "one more time",
+          "रिपीट",
+          "रिपीट प्लीज",
+          "से इट अगेन"
+        ]
+      }
+    },
+    {
+      "id": "slower",
+      "action": "slower",
+      "phrases": {
+        "mr": [
+          "हळू बोल",
+          "थोडं हळू बोल",
+          "जरा हळू बोलशील का",
+          "सावकाश बोल",
+          "वेग कमी कर",
+          "स्लो बोल",
+          "halu bol",
+          "thoda halu bol",
+          "savkash bol"
+        ],
+        "hi": [
+          "धीरे बोलो",
+          "थोड़ा धीरे बोलो",
+          "जरा धीरे बोलिए",
+          "आहिस्ता बोलो",
+          "गति कम करो",
+          "स्पीड कम करो",
+          "dheere bolo",
+          "thoda dheere bolo"
+        ],
+        "en": [
+          "slower",
+          "speak slower",
+          "speak slowly",
+          "talk slower",
+          "slow down",
+          "स्लोअर",
+          "स्पीक स्लोली",
+          "स्लो डाउन"
+        ]
+      }
+    },
+    {
+      "id": "faster",
+      "action": "faster",
+      "phrases": {
+        "mr": [
+          "वेगाने बोल",
+          "पटकन बोल",
+          "लवकर बोल",
+          "थोडं जोरात बोल",
+          "थोडं वेगाने बोलशील का",
+          "वेग वाढव",
+          "फास्ट बोल",
+          "vegane bol",
+          "lavkar bol",
+          "fast bol"
+        ],
+        "hi": [
+          "तेज़ बोलो",
+          "तेज बोलो",
+          "जल्दी बोलो",
+          "थोड़ा तेज़ बोलो",
+          "थोड़ा जल्दी बोलो",
+          "गति बढ़ाओ",
+          "स्पीड बढ़ाओ",
+          "tez bolo",
+          "jaldi bolo"
+        ],
+        "en": [
+          "faster",
+          "speak faster",
+          "talk faster",
+          "speed up",
+          "फास्टर",
+          "स्पीक फास्टर",
+          "स्पीड अप"
+        ]
+      }
+    },
+    {
+      "id": "next_sentence",
+      "action": "next_sentence",
+      "phrases": {
+        "mr": [
+          "पुढचं वाक्य",
+          "पुढचा प्रश्न",
+          "पुढचं घे",
+          "पुढे घे",
+          "पुढचं वाक्य घे",
+          "स्किप कर",
+          "सोडून दे",
+          "pudchya vakya",
+          "pudcha vakya",
+          "pudcha sentence",
+          "next ghe"
+        ],
+        "hi": [
+          "अगला वाक्य",
+          "अगला सवाल",
+          "अगला वाक्य लो",
+          "आगे बढ़ो अगला",
+          "इसे छोड़ो",
+          "स्किप करो",
+          "agla vakya",
+          "agla sentence",
+          "agla sawal"
+        ],
+        "en": [
+          "next sentence",
+          "skip",
+          "next one",
+          "next question",
+          "नेक्स्ट सेंटेंस",
+          "नेक्स्ट",
+          "स्किप"
+        ]
+      }
+    },
+    {
+      "id": "previous_sentence",
+      "action": "previous_sentence",
+      "phrases": {
+        "mr": [
+          "मागचं वाक्य",
+          "आधीचं वाक्य",
+          "मागे जा",
+          "आधीचा प्रश्न",
+          "मागचं वाक्य घे",
+          "magcha vakya",
+          "magcha sentence",
+          "adhicha vakya",
+          "mage ja"
+        ],
+        "hi": [
+          "पिछला वाक्य",
+          "पीछे चलो",
+          "पिछला सवाल",
+          "पहले वाला वाक्य",
+          "पिछला वाक्य लो",
+          "pichla vakya",
+          "pichla sentence",
+          "peeche chalo"
+        ],
+        "en": [
+          "previous sentence",
+          "go back",
+          "last sentence",
+          "previous one",
+          "प्रीवियस सेंटेंस",
+          "गो बैक"
+        ]
+      }
+    },
+    {
+      "id": "captions_on",
+      "action": "captions_on",
+      "phrases": {
+        "mr": [
+          "अक्षरे दाखव",
+          "अक्षरं दाखव",
+          "मजकूर दाखव",
+          "मजकूर चालू कर",
+          "लिहिलेलं दाखव",
+          "स्क्रीनवर दाखव",
+          "कॅप्शन दाखव",
+          "कॅप्शन चालू कर",
+          "akshare dakhav",
+          "majkur dakhav"
+        ],
+        "hi": [
+          "अक्षर दिखाओ",
+          "कैप्शन दिखाओ",
+          "कैप्शन चालू करो",
+          "लिखा हुआ दिखाओ",
+          "स्क्रीन पर दिखाओ",
+          "akshar dikhao",
+          "caption dikhao",
+          "captions chalu karo"
+        ],
+        "en": [
+          "captions on",
+          "show captions",
+          "turn on captions",
+          "show text",
+          "subtitles on",
+          "शो कैप्शंस",
+          "कैप्शंस ऑन"
+        ]
+      }
+    },
+    {
+      "id": "captions_off",
+      "action": "captions_off",
+      "phrases": {
+        "mr": [
+          "अक्षरे बंद कर",
+          "अक्षरं लपव",
+          "मजकूर बंद कर",
+          "मजकूर लपव",
+          "कॅप्शन बंद कर",
+          "कॅप्शन लपव",
+          "akshare band kar",
+          "majkur band kar"
+        ],
+        "hi": [
+          "अक्षर बंद करो",
+          "कैप्शन बंद करो",
+          "कैप्शन हटाओ",
+          "लिखा हुआ हटाओ",
+          "caption band karo",
+          "captions band karo"
+        ],
+        "en": [
+          "captions off",
+          "hide captions",
+          "turn off captions",
+          "hide text",
+          "subtitles off",
+          "हाइड कैप्शंस",
+          "कैप्शंस ऑफ"
+        ]
+      }
+    },
+    {
+      "id": "what_can_i_say",
+      "action": "what_can_i_say",
+      "phrases": {
+        "mr": [
+          "मी काय बोलू शकतो",
+          "मी काय बोलू शकते",
+          "मी काय म्हणू शकतो",
+          "मी काय म्हणू शकते",
+          "मी काय विचारू शकतो",
+          "मी काय विचारू शकते",
+          "मदत कर",
+          "कोणत्या आज्ञा आहेत",
+          "काय काय बोलता येतं",
+          "हेल्प",
+          "mi kay bolu shakto",
+          "mi kay bolu shakte",
+          "madat kar"
+        ],
+        "hi": [
+          "मैं क्या बोल सकता हूँ",
+          "मैं क्या बोल सकती हूँ",
+          "मैं क्या कह सकता हूँ",
+          "मैं क्या कह सकती हूँ",
+          "मैं क्या पूछ सकता हूँ",
+          "मैं क्या पूछ सकती हूँ",
+          "मदद करो",
+          "क्या क्या बोल सकते हैं",
+          "हेल्प",
+          "main kya bol sakta hoon",
+          "main kya bol sakti hoon",
+          "madad karo"
+        ],
+        "en": [
+          "what can i say",
+          "help",
+          "help me",
+          "list commands",
+          "show commands",
+          "व्हाट कैन आई से",
+          "हेल्प मी"
+        ]
+      }
+    },
+    {
+      "id": "what_is_my_name",
+      "action": "what_is_my_name",
+      "phrases": {
+        "mr": [
+          "माझं नाव काय",
+          "माझं नाव काय आहे",
+          "माझं नाव सांग",
+          "माझं नाव सांगशील का",
+          "majha naav kay",
+          "mazha nav kay"
+        ],
+        "hi": [
+          "मेरा नाम क्या है",
+          "मेरा नाम बताओ",
+          "मेरा नाम बताइए",
+          "mera naam kya hai",
+          "mera naam batao"
+        ],
+        "en": [
+          "what is my name",
+          "whats my name",
+          "tell me my name",
+          "who am i",
+          "व्हाट इस माय नेम"
+        ]
+      }
+    },
+    {
+      "id": "what_level",
+      "action": "what_level",
+      "phrases": {
+        "mr": [
+          "मी कोणत्या लेव्हलवर आहे",
+          "मी कोणत्या पातळीवर आहे",
+          "मी कुठल्या लेव्हलवर आलोय",
+          "मी कुठल्या लेव्हलवर आलेय",
+          "कोणती लेव्हल सुरू आहे",
+          "माझी लेव्हल काय आहे",
+          "लेव्हल सांग",
+          "पातळी सांग",
+          "mi kontya level var aahe",
+          "mazi level kay"
+        ],
+        "hi": [
+          "मैं किस लेवल पर हूँ",
+          "मैं किस स्तर पर हूँ",
+          "मैं किस लेवल पर पहुँचा हूँ",
+          "मैं किस लेवल पर पहुँची हूँ",
+          "मैं कहाँ तक पहुँचा हूँ",
+          "मैं कहाँ तक पहुँची हूँ",
+          "मेरा लेवल क्या है",
+          "कौन सा लेवल चल रहा है",
+          "लेवल बताओ",
+          "main kis level par hoon",
+          "main kahan tak pahuncha hoon",
+          "main kahan tak pahunchi hoon",
+          "mera level kya hai"
+        ],
+        "en": [
+          "what level",
+          "which level am i on",
+          "what is my level",
+          "current level",
+          "व्हाट लेवल",
+          "व्हिच लेवल"
+        ]
+      }
+    },
+    {
+      "id": "start_over_onboarding",
+      "action": "start_over_onboarding",
+      "phrases": {
+        "mr": [
+          "पुन्हा ओळख सुरू कर",
+          "ओळख पुन्हा घे",
+          "सुरुवातीपासून सुरू कर",
+          "मी सुरुवातीपासून सुरू करतो",
+          "मी सुरुवातीपासून सुरू करते",
+          "इंट्रो पुन्हा घे",
+          "punha olakh suru kar",
+          "suruvatipasun suru kar"
+        ],
+        "hi": [
+          "परिचय फिर से शुरू करो",
+          "शुरुआत से शुरू करो",
+          "मैं शुरुआत से शुरू करना चाहता हूँ",
+          "मैं शुरुआत से शुरू करना चाहती हूँ",
+          "फिर से परिचय लो",
+          "इंट्रो फिर से करो",
+          "shuruat se shuru karo",
+          "parichay phir se shuru karo"
+        ],
+        "en": [
+          "start over",
+          "replay onboarding",
+          "restart intro",
+          "start from the beginning",
+          "स्टार्ट ओवर",
+          "रीप्ले ऑनबोर्डिंग"
+        ]
+      }
+    },
+    {
+      "id": "reset_progress",
+      "action": "reset_progress",
+      "phrases": {
+        "mr": [
+          "प्रगती पुसून टाक",
+          "प्रगती मिटव",
+          "मला प्रगती पुसायची आहे",
+          "सगळं पुसून टाक",
+          "प्रगती रीसेट कर",
+          "सगळं रीसेट कर",
+          "pragati pusun tak",
+          "sagla reset kar"
+        ],
+        "hi": [
+          "प्रगति मिटा दो",
+          "मुझे प्रगति मिटानी है",
+          "सारी प्रगति रीसेट करो",
+          "सब रीसेट करो",
+          "प्रगति रीसेट करो",
+          "pragati mita do",
+          "sab reset karo"
+        ],
+        "en": [
+          "reset progress",
+          "reset everything",
+          "clear progress",
+          "erase progress",
+          "रीसेट प्रोग्रेस",
+          "क्लियर प्रोग्रेस"
+        ]
+      }
+    }
+  ]
+}
