@@ -19,7 +19,11 @@ import "./studio.css";
 function Bird({ pose }: { pose: Pose }) {
   const ref = useRef<HTMLCanvasElement>(null),
     current = useRef(pose);
-  current.current = pose;
+  const update = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => {
+    current.current = pose;
+    update.current?.();
+  }, [pose]);
   const [fallback, set] = useState(false);
   useEffect(() => {
     const canvas = ref.current!;
@@ -29,6 +33,7 @@ function Bird({ pose }: { pose: Pose }) {
       closed = true;
       dispose?.();
       dispose = undefined;
+      update.current = undefined;
       set(true);
     };
     canvas.addEventListener("webglcontextlost", fail);
@@ -37,11 +42,16 @@ function Bird({ pose }: { pose: Pose }) {
     else
       import("./bird")
         .then(({ mount }) => {
-          if (!closed) dispose = mount(canvas, () => current.current);
+          if (!closed) {
+            const model = mount(canvas, () => current.current);
+            dispose = model.dispose;
+            update.current = model.refresh;
+          }
         })
         .catch(fail);
     return () => {
       closed = true;
+      update.current = undefined;
       canvas.removeEventListener("webglcontextlost", fail);
       dispose?.();
     };
@@ -83,6 +93,10 @@ export default function Studio() {
         },
         (s, c) => {
           const reply = t.reply(s, c);
+          if (t.conflict) {
+            v.pause();
+            consent(false);
+          }
           caption(reply.line);
           setLang(t.lang);
           return reply;
@@ -109,14 +123,35 @@ export default function Studio() {
     function stop() {
       v.pause();
     }
+    function changed(e: StorageEvent) {
+      if (e.key === key || e.key === null) {
+        v.pause();
+        t.conflict = true;
+        t.saved = false;
+        consent(false);
+        refresh((n) => n + 1);
+      }
+    }
+    window.addEventListener("storage", changed);
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("pagehide", stop);
     return () => {
       document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("storage", changed);
       window.removeEventListener("pagehide", stop);
       v.pause();
     };
   }, [v]);
+  if (t.conflict)
+    return (
+      <main className="studio">
+        <h1>Progress changed in another tab</h1>
+        <p>Reload to use the latest saved lesson on this device.</p>
+        <button className="primary" onClick={() => location.reload()}>
+          Reload progress
+        </button>
+      </main>
+    );
   const active = !["idle", "paused", "error"].includes(state);
   const pose: Pose =
     state === "speaking"
@@ -196,7 +231,9 @@ export default function Studio() {
             error: "Try again",
           }[state]}
       </small>
-      <h1 aria-live="polite">{line}</h1>
+      <h1 aria-live="polite" lang="en-IN">
+        {line}
+      </h1>
       {t.hint && (
         <p className="translation" lang={lang}>
           {t.hint}

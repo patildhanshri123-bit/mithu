@@ -44,7 +44,7 @@ export const browser: AudioPort = {
     function run(native: boolean) {
       if (closed) return;
       const voices = synth.getVoices();
-      const language = native ? plan.lang : "en";
+      const language = native ? (plan.explanationLanguage ?? plan.lang) : "en";
       const voice = selectVoice(voices, language);
       if (native && !voice) {
         fallback();
@@ -59,7 +59,8 @@ export const browser: AudioPort = {
       u.onend = () => {
         if (!closed && current === u) {
           current = undefined;
-          end();
+          if (native && plan.explanationLanguage) run(false);
+          else end();
         }
       };
       u.onerror = () => {
@@ -80,7 +81,7 @@ export const browser: AudioPort = {
         } else fail("Voice unavailable. Use text below.");
       }
     }
-    run(plan.lang !== "en" && !!plan.hint);
+    run((plan.explanationLanguage ?? plan.lang) !== "en" && !!plan.hint);
     return () => {
       closed = true;
       if (current) {
@@ -94,6 +95,10 @@ export const browser: AudioPort = {
     const Engine = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     if (!Engine) {
       fail("unsupported");
+      return () => {};
+    }
+    if (window.speechSynthesis?.speaking) {
+      fail("speech-active");
       return () => {};
     }
     const mic = new Engine();

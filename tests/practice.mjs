@@ -38,7 +38,7 @@ test("confirm, place, coach and advance", () => {
   assert.equal(t.reply(target, 1).success, true);
   assert.equal(t.index, 1);
 });
-function setup(ctx) {
+function setup(ctx, autoStart = true) {
   ctx.mock.timers.enable({ apis: ["setTimeout"] });
   const events = [],
     a = {};
@@ -50,7 +50,8 @@ function setup(ctx) {
       },
       listen(answer, fail, lang, started) {
         a.lang = lang;
-        started();
+        a.started = started;
+        if (autoStart) started();
         Object.assign(a, { answer, fail });
         return () => events.push("abort");
       },
@@ -442,4 +443,156 @@ test("pause during processing prevents evaluation", (ctx) => {
   tick(5000);
   assert.equal(events.at(-1), "paused");
   assert.ok(!events.includes("celebrating"));
+});
+
+test("reject ambiguous, negative and partial language choices", () => {
+  for (const input of [
+    "Hindi or Marathi",
+    "not Hindi",
+    "मराठी नको",
+    "Hindistan",
+  ]) {
+    const t = new Teacher(memory());
+    t.reply(input, 1);
+    assert.equal(t.step, 0);
+  }
+});
+test("old tab cannot roll back newer credit or resurrect an erased profile", () => {
+  const db = memory(),
+    first = begin(db),
+    second = new Teacher(db);
+  first.reply("I am good", 1);
+  second.lang = "hi";
+  assert.equal(second.conflict, true);
+  assert.equal(new Teacher(db).index, 1);
+  db.removeItem(key);
+  first.lang = "en";
+  assert.equal(first.conflict, true);
+  assert.ok(!db.getItem(key));
+});
+test("failed retry feedback is translated and never persisted", () => {
+  const db = memory(),
+    t = begin(db);
+  t.reply("I am good", 1);
+  t.reply("night good", 1);
+  assert.match(t.hint, /क्रमाने/);
+  assert.equal(t.speech.explanationLanguage, "mr");
+  t.lang = "hi";
+  assert.match(t.hint, /क्रम में/);
+  assert.equal(t.speech.lang, "en");
+  assert.doesNotMatch(db.getItem(key), /night good/);
+  assert.match(feedback("i never go", "I go", "hi"), /नकार/);
+});
+test("allow a slow permission prompt and count silence from capture start", (ctx) => {
+  const { a, v, events, tick } = setup(ctx, false);
+  a.end();
+  tick(400);
+  tick(20000);
+  assert.equal(events.at(-1), "requesting");
+  a.started();
+  tick(14999);
+  assert.equal(events.at(-1), "listening");
+  tick(1);
+  assert.equal(events.at(-1), "speaking");
+  v.pause();
+});
+test("a stalled permission prompt aborts without replay or late activation", (ctx) => {
+  const { a, events, tick } = setup(ctx, false);
+  a.end();
+  tick(400);
+  tick(30000);
+  a.started();
+  assert.deepEqual(events.slice(-2), ["abort", "error"]);
+});
+test("permission restored in same session allows a fresh turn", (ctx) => {
+  const { a, v, events, tick } = setup(ctx);
+  a.end();
+  tick(400);
+  const stale = a.answer;
+  a.fail("not-allowed");
+  v.play("resume");
+  a.end();
+  tick(400);
+  stale("old", 1);
+  assert.equal(events.at(-1), "listening");
+  a.answer("new", 1);
+  tick(350);
+  assert.equal(events.at(-1), "celebrating");
+});
+test("requesting recognition while synthesis is still active is blocked", () => {
+  let error;
+  globalThis.window = {
+    speechSynthesis: { speaking: true },
+    SpeechRecognition: class {
+      constructor() {
+        assert.fail();
+      }
+    },
+  };
+  try {
+    browser.listen(assert.fail, (e) => (error = e), "en", assert.fail);
+    assert.equal(error, "speech-active");
+  } finally {
+    delete globalThis.window;
+  }
+});
+test("lesson explanation precedes English, and cancellation suppresses queued speech", () => {
+  const calls = [];
+  const api = {
+    getVoices: () => [{ lang: "hi-IN" }, { lang: "en-IN" }],
+    resume() {},
+    cancel() {},
+    speak: (u) => calls.push(u),
+  };
+  globalThis.SpeechSynthesisUtterance = class {
+    constructor(text) {
+      this.text = text;
+    }
+  };
+  globalThis.window = { speechSynthesis: api, SpeechSynthesisUtterance };
+  const plan = {
+    lang: "en",
+    hint: "शुभ रात्रि",
+    explanationLanguage: "hi",
+    done: false,
+  };
+  let ends = 0;
+  const play = () =>
+    browser.speak(
+      "Good night",
+      1,
+      () => ends++,
+      assert.fail,
+      plan,
+      assert.fail,
+    );
+  try {
+    const stop = play();
+    const stale = calls[0].onend;
+    stop();
+    stale();
+    assert.equal(calls.length, 1);
+    play();
+    calls[1].onend();
+    assert.equal(ends, 0);
+    assert.deepEqual(
+      calls.map((u) => u.lang),
+      ["hi-IN", "hi-IN", "en-IN"],
+    );
+    calls[2].onend();
+    assert.equal(ends, 1);
+  } finally {
+    delete globalThis.window;
+    delete globalThis.SpeechSynthesisUtterance;
+  }
+});
+
+test("browser end before permission never triggers a second request", (ctx) => {
+  const { a, events, tick } = setup(ctx, false);
+  a.end();
+  tick(400);
+  a.fail("ended");
+  tick(2000);
+  assert.equal(events.at(-1), "error");
+  assert.equal(events.filter((x) => x === "requesting").length, 1);
 });

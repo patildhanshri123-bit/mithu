@@ -1,5 +1,10 @@
 import type { Language } from "./onboarding.ts";
-export type SpeechPlan = { lang: Language; hint: string; done: boolean };
+export type SpeechPlan = {
+  lang: Language;
+  explanationLanguage?: Language;
+  hint: string;
+  done: boolean;
+};
 export type State =
   | "idle"
   | "speaking"
@@ -69,7 +74,7 @@ export class Voice {
       this.guard(id, () => this.pause("error", message));
     this.timer = setTimeout(
       () => fail("Voice timed out. Replay or type below."),
-      30000,
+      plan.explanationLanguage ? 45000 : 30000,
     );
     try {
       const stop = this.audio.speak(
@@ -116,6 +121,13 @@ export class Voice {
           this.listen(text, retries);
           return;
         }
+        if (reason === "speech-active") {
+          this.pause(
+            "error",
+            "Audio is still playing. Wait for it to finish, then resume.",
+          );
+          return;
+        }
         if (reason === "unsupported" || reason === "language-not-supported") {
           this.pause(
             "error",
@@ -123,7 +135,11 @@ export class Voice {
           );
           return;
         }
-        if (["no-speech", "ended"].includes(reason) && retries < 1) {
+        if (
+          listening &&
+          ["no-speech", "ended"].includes(reason) &&
+          retries < 1
+        ) {
           this.play(text, retries + 1);
           return;
         }
@@ -136,7 +152,18 @@ export class Voice {
               : "No clear audio. Try again in a quiet place or type below.",
         );
       });
-    this.timer = setTimeout(() => fail("no-speech"), 15000);
+    // A permission prompt isn't learner silence. Never auto-retry an unopened mic.
+    let listening = false;
+    this.timer = setTimeout(
+      () =>
+        this.guard(id, () =>
+          this.pause(
+            "error",
+            "Microphone did not start. Check permission, retry or type below.",
+          ),
+        ),
+      30000,
+    );
     try {
       const stop = this.audio.listen(
         (s, c) =>
@@ -146,14 +173,18 @@ export class Voice {
         fail,
         lang,
         () =>
-          this.guard(id, () =>
+          this.guard(id, () => {
+            if (listening) return;
+            listening = true;
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => fail("no-speech"), 15000);
             this.show(
               "listening",
               "Mic on · " +
                 { mr: "मराठी", hi: "हिंदी", en: "English" }[lang] +
                 " requested",
-            ),
-          ),
+            );
+          }),
       );
       if (id === this.generation) this.stop = stop;
       else stop();
@@ -173,6 +204,7 @@ export class Voice {
       () =>
         this.guard(id, () => {
           const result = this.teach(s.trim(), c);
+          if (id !== this.generation) return;
           this.show(result.success ? "celebrating" : "responding", "");
           this.timer = setTimeout(
             () => this.guard(id, () => this.play(result.line)),

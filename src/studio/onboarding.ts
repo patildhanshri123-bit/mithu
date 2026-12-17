@@ -28,9 +28,13 @@ export const questions = [
   ],
 ];
 export function language(s: string): Language | undefined {
-  if (/marathi|मराठी/i.test(s)) return "mr";
-  if (/hindi|हिंदी|हिन्दी/i.test(s)) return "hi";
-  if (/english|इंग्रजी|अंग्रेज़ी|अंग्रेजी|इंग्लिश/i.test(s)) return "en";
+  // Ask again if the recognizer returned several choices or a rejection.
+  const choices: Language[] = [];
+  if (/\bmarathi\b|मराठी/i.test(s)) choices.push("mr");
+  if (/\bhindi\b|हिंदी|हिन्दी/i.test(s)) choices.push("hi");
+  if (/\benglish\b|इंग्रजी|अंग्रेज़ी|अंग्रेजी|इंग्लिश/i.test(s)) choices.push("en");
+  if (choices.length === 1 && !/\b(?:not|no|don't)\b|नको|नहीं/i.test(s))
+    return choices[0];
 }
 import type { Profile } from "./progress.ts";
 export interface Account {

@@ -14,18 +14,36 @@ import {
 export interface Provider {
   reply(input: string, confidence: number): { line: string; success: boolean };
 }
-export function feedback(s: string, target: string) {
+export function feedback(s: string, target: string, lang: Language = "en") {
+  const explain = (en: string, mr: string, hi: string) =>
+    ({ en, mr, hi })[lang];
   const expected = normalizeText(target);
   const neg = /\b(not|never|no|cannot|nothing|without)\b/;
   if (neg.test(s) !== neg.test(expected))
-    return "A negative changes the meaning. Listen for the difference.";
+    return explain(
+      "A negative changes the meaning. Listen for the difference.",
+      "नकार दिल्यास अर्थ बदलतो. पुन्हा ऐक.",
+      "नकार से अर्थ बदल जाता है। फिर से सुनें।",
+    );
   const words = s.split(" "),
     goal = expected.split(" ");
   if ([...words].sort().join(" ") === [...goal].sort().join(" "))
-    return "You have the words! Let’s put them in order.";
+    return explain(
+      "You have the words! Let’s put them in order.",
+      "शब्द बरोबर आहेत. आता ते योग्य क्रमाने म्हण.",
+      "शब्द सही हैं। अब उन्हें सही क्रम में बोलें।",
+    );
   const i = goal.findIndex((word, i) => words[i] !== word);
   if (words.length > goal.length)
-    return "Try again with just the words in the caption.";
+    return explain(
+      "Try again with just the words in the caption.",
+      "फक्त दाखवलेले शब्द म्हण.",
+      "सिर्फ़ दिखाए गए शब्द बोलें।",
+    );
+  if (lang !== "en")
+    return lang === "mr"
+      ? "पुन्हा ऐक आणि तेच वाक्य म्हण."
+      : "फिर सुनें और वही वाक्य बोलें।";
   return (
     "Almost there. Listen for “" +
     goal.slice(Math.max(0, i), Math.max(0, i) + 2).join(" ") +
@@ -36,18 +54,33 @@ export class Teacher implements Provider {
   profile: Profile;
   store?: Store;
   saved = true;
+  private snapshot: string | null | undefined;
+  conflict = false;
   retry = false;
+  private lastAttempt = "";
   pending = "";
   nickname = "";
   constructor(store?: Store) {
     this.store = store;
+    try {
+      this.snapshot = store?.getItem(key) ?? null;
+    } catch {
+      this.saved = false;
+    }
     this.profile = restore(store);
   }
   save() {
     this.profile.updatedAt = Date.now();
     try {
       if (this.store) {
-        this.store.setItem(key, JSON.stringify(this.profile));
+        if ((this.store.getItem(key) ?? null) !== this.snapshot) {
+          this.conflict = true;
+          this.saved = false;
+          return;
+        }
+        const value = JSON.stringify(this.profile);
+        this.store.setItem(key, value);
+        this.snapshot = value;
         this.saved = true;
       } else this.saved = false;
     } catch {
@@ -112,16 +145,35 @@ export class Teacher implements Provider {
       ? mr.sentences
       : hi.sentences;
     return (
-      (this.retry ? (m ? "पुन्हा प्रयत्न करूया. " : "फिर कोशिश करते हैं। ") : "") +
-      (pack[this.activity.sentenceId]?.text ?? "")
+      (this.retry && !this.pending
+        ? (this.activity.type === "conversation_turn"
+            ? m
+              ? "प्रश्नाचे उत्तर दे."
+              : "सवाल का जवाब दें।"
+            : feedback(this.lastAttempt, this.activity.targetText, this.lang)) +
+          " "
+        : "") + (pack[this.activity.sentenceId]?.text ?? "")
     );
   }
   get speech() {
     const lang = this.step < 6 ? this.lang : "en";
-    return { lang, hint: lang === "en" ? "" : this.hint, done: this.done };
+    return {
+      lang,
+      hint: this.hint,
+      explanationLanguage:
+        this.step === 6 && !this.done && !this.pending && this.lang !== "en"
+          ? this.lang
+          : undefined,
+      done: this.done,
+    };
   }
   reply(input: string, c: number) {
-    const say = (line: string, success = false) => ({ line, success });
+    const say = (line: string, success = false) => ({
+      line,
+      success: success && !this.conflict,
+    });
+    if (this.conflict)
+      return say("Progress changed in another tab. Reload to continue.");
     if (this.done) return say(this.prompt);
     if (this.pending) {
       const previous = this.pending;
@@ -143,7 +195,8 @@ export class Teacher implements Provider {
       let intro = "";
       if (this.step === 0) {
         const choice = language(input);
-        if (!choice && s !== "skip") return say(this.prompt);
+        if (!choice && s !== "skip")
+          return say("Please choose one language. Tap मराठी, हिंदी or English.");
         this.profile.language = choice ?? "en";
       }
       if (this.step === 1 && !/^(skip|छोड़ें|पुढे|वगळा|स्किप)$/.test(s)) {
@@ -196,6 +249,7 @@ export class Teacher implements Provider {
       ).passed
     ) {
       this.retry = true;
+      this.lastAttempt = s;
       return say(
         conversation
           ? "Try answering with “I’m fine, thank you.” How are you?"
@@ -203,6 +257,7 @@ export class Teacher implements Provider {
       );
     }
     this.retry = false;
+    this.lastAttempt = "";
     const before = this.profile.badges.length;
     if (!credit(this.profile, a.id, new Date().toDateString()))
       return say(this.prompt);
