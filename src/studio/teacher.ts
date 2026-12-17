@@ -185,6 +185,23 @@ export class Teacher implements Provider {
       )
         return say(this.prompt);
       input = previous;
+    } else if (
+      c < 0.65 &&
+      this.step === 6 &&
+      !this.opening &&
+      evaluateSentenceAttempt(
+        input,
+        this.activity.type === "conversation_turn"
+          ? this.activity.answerVariants[0]
+          : this.activity.targetText,
+        this.activity.type === "conversation_turn"
+          ? this.activity.answerVariants.slice(1)
+          : this.activity.answerVariants,
+        1,
+      ).passed
+    ) {
+      // A correct transcript is sufficient for scripted practice, even when
+      // the browser reports low or zero recognition confidence.
     } else if (c < 0.65 && input.length <= 60) {
       this.pending = input;
       return say("I heard “" + input + "”. Is that right?");
