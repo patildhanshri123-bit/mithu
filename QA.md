@@ -26,6 +26,14 @@ Record commit, OS build, browser version, device class, installed voices, connec
 7. Finish each level, inspect badges and verify only three levels exist. Finish Advanced and reload. Confirm no automatic recording or lesson restart. Check settings erasure and blocked storage. Progress is local to this origin. A different preview URL starts separately.
 8. Test keyboard, 200% zoom, small portrait and landscape views, reduced motion, WebGL disabled and background battery use. Confirm captions stay legible and mascot artwork loads. Install the preview PWA, reopen offline, update and check the saved lesson. Offline speech is optional and browser-dependent.
 
+## Hands-free confirmation run • physical tests pending
+
+On desktop Chrome and Android Chrome, start once on a fresh disposable profile. Use the microphone only after consent. Choose English. If asked to confirm, say “yes” once. Try “yes, that's right” on a second run. If the transcript is wrong, say “no” and repeat the answer. Finish onboarding at Beginner. Record only the number of turns, unexpected confirmations, restarts and the last lesson ID.
+
+- [ ] Without touching controls or typing, answer “I am fine” and repeat the next nine Beginner targets. Verify one speaker badge. Continue through two Intermediate targets. The next prompt should be “Can I pay by phone?” with twelve total completions.
+- [ ] In a separate retry run, confirm an incorrect transcript. Confirm that it earns no credit. Repeat the same mistake and check that the teacher gives feedback instead of repeatedly requesting confirmation.
+- [ ] If a lesson answer needs confirmation, say the corrected target directly. It should advance once. A stray “yes” must not earn credit or start another confirmation.
+
 ## PR #1 regression runs
 
 - [ ] Delay the first microphone grant for 20 seconds. Confirm that Mithu does not replay while waiting. Leave the permission prompt unresolved for 30 seconds in a separate run and verify that capture stops. Grant access and retry without reloading.

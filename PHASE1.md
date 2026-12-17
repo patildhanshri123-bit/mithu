@@ -26,6 +26,41 @@ The original 106 KB App combined onboarding, speech, commands and lessons. The m
 - With reduced motion, the renderer wakes on pose, preference or visibility changes. It no longer schedules a continuous frame loop while still. The PNG fallback remains available on low-memory devices and after context loss.
 - Nine additional tests cover ambiguous choices, stale saves, translated feedback, slow and expired microphone requests, permission recovery, residual synthesis, bilingual cancellation and early recognition termination. See QA.md for the Android Chrome and desktop Chrome matrix.
 
+## Confirmation and progression follow-up
+
+Pulled 87c83d3 and verified its 41 tests before changing the teacher. Correct lesson transcripts and valid warm-up responses now bypass confidence prompts. A short uncertain mismatch can trigger one confirmation per activity in a session. Affirmation evaluates the original transcript against the same approved answers. It cannot convert a mistake into credit. A corrected lesson answer during confirmation is evaluated immediately. Negative replies clear the pending transcript. A standalone yes or no cannot become a new confirmation. The confirmation vocabulary accepts common English, Hindi and Marathi forms and remains deliberately bounded.
+
+Six regression tests extend coverage to low-confidence confirmations, contradictory answers, corrections, repeated errors, warm-up and twelve uninterrupted recognition turns spanning two levels. Physical testing steps are in QA.md.
+
+### Hands-free audio run
+
+The built Studio ran in headless Chrome using browser speech synthesis. Each recognition request triggered offline Windows en-US recognition of a synthetic WAV through a test adapter with a constrained vocabulary. The adapter supplied zero confidence on the language selection, the spoken “yes” and all twelve lesson responses to reproduce the issue. It used the recognizer’s confidence on the other five prompts. Only consent and Start were clicked. No typed answers, manual restarts, overlapping turn starts or duplicate completions occurred.
+
+All 19 responses led to the expected next prompt. Turn 20 opened automatically. The Beginner speaker badge was saved at ten lessons. This verifies app turn-taking under controlled audio conditions. It does not validate Chrome’s native recognition service, open dictation, echo, real accents or physical microphone permission behavior.
+
+| Turn | Prompt in Studio | Recognized synthetic input | Lessons saved before input |
+| ---: | --- | --- | ---: |
+| 1 | Which language would you prefer? Marathi, Hindi or English? | English | 0 |
+| 2 | I heard “English”. Is that right? | yes | 0 |
+| 3 | What nickname should I use? | skip | 0 |
+| 4 | Are you a child, teen or adult? | adult | 0 |
+| 5 | What do you do? | student | 0 |
+| 6 | Why do you want to learn English? | work | 0 |
+| 7 | We can practise English for work. How comfortable are you speaking English? Say beginner, intermediate or advanced. | beginner | 0 |
+| 8 | How are you? | I am fine | 0 |
+| 9 | Nicely said! Repeat after me. Good night. | good night | 1 |
+| 10 | Nicely said! Repeat after me. How can I help you? | how can I help you | 2 |
+| 11 | Nicely said! Repeat after me. How old are you? | how old are you | 3 |
+| 12 | Nicely said! Repeat after me. Good morning! Have a nice day. | good morning have a nice day | 4 |
+| 13 | Daily star earned! Repeat after me. What is your name? | what is your name | 5 |
+| 14 | Nicely said! Repeat after me. I am learning English. | I am learning English | 6 |
+| 15 | Nicely said! Repeat after me. Please speak slowly. | please speak slowly | 7 |
+| 16 | Nicely said! Repeat after me. Thank you very much. | thank you very much | 8 |
+| 17 | Nicely said! Repeat after me. See you tomorrow. | see you tomorrow | 9 |
+| 18 | You earned the Beginner speaker badge! Repeat after me. How much does this cost? | how much does this cost | 10 |
+| 19 | Nicely said! Repeat after me. Where is the nearest station? | where is the nearest station | 11 |
+| 20 | Nicely said! Repeat after me. Can I pay by phone? | Awaiting reply | 12 |
+
 ## Reproduce
 
 Use Node 24.24.0 and pnpm 11.25.0. package.json pins the manager and Workbox Window 7.4.1. pnpm-lock.yaml is the sole lockfile. The stale Bun lock was retired. pnpm-workspace.yaml explicitly disables install scripts for @google/genai, esbuild and protobufjs after the first preview flagged unreviewed dependency scripts. No API credentials are needed.
@@ -34,7 +69,7 @@ Use Node 24.24.0 and pnpm 11.25.0. package.json pins the manager and Workbox Win
 2. Run `pnpm run lint`, `pnpm test` and `pnpm run build`.
 3. Run `pnpm preview --host 127.0.0.1`. Use the HTTPS preview on phones.
 
-The frozen install passed. TypeScript exited 0. All 39 tests in tests/practice.mjs passed with no failures, cancellations or skips. Vite 8.4.4 built 1,697 modules and generated the service worker with 24 precache entries (9,319.63 KiB).
+The frozen install passed. TypeScript exited 0. All 47 tests in tests/practice.mjs passed with no failures, cancellations or skips. Vite 8.4.4 built 1,697 modules and generated the service worker with 24 precache entries (9,320.30 KiB).
 
 Headless Chrome exercised the production build at mobile and desktop sizes with simulated speech APIs and reduced motion. It switched from English to Marathi prompts and back to English practice, paused with the mock microphone released, restored Good night with its Marathi translation and fresh consent, and loaded the wave PNG after simulated WebGL context loss. Removing progress in a second tab triggered the reload safeguard in the first tab. No platform microphone was used.
 

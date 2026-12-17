@@ -597,7 +597,6 @@ test("browser end before permission never triggers a second request", (ctx) => {
   assert.equal(events.filter((x) => x === "requesting").length, 1);
 });
 
-
 test("correct spoken answers advance even with zero ASR confidence", () => {
   const t = begin(memory());
   assert.ok(t.reply("I'm fine", 0).success);
@@ -612,4 +611,137 @@ test("uncertain incorrect answer cannot earn credit by confirmation", () => {
   assert.ok(t.pending);
   assert.equal(t.reply("yes", 0).success, false);
   assert.equal(t.wins, 0);
+});
+
+test("zero-confidence yes variants resolve a pending answer only once", () => {
+  for (const yes of [
+    "Yes.",
+    "YES, yes!",
+    "Yes, that's right.",
+    "yes please",
+    "yeah",
+    "जी हाँ",
+    "होय",
+    "यस",
+    "येस",
+  ]) {
+    const t = new Teacher(memory());
+    t.reply("Hindi", 0);
+    assert.equal(t.pending, "Hindi");
+    t.reply(yes, 0);
+    assert.equal(t.lang, "hi", yes);
+    assert.equal(t.step, 1);
+    t.reply(yes, 0);
+    assert.equal(t.pending, "");
+    assert.equal(t.step, 1);
+  }
+});
+test("negative and ambiguous confirmations never approve or repeat a guess", () => {
+  for (const no of [
+    "no",
+    "nope",
+    "yes, no",
+    "yes, not correct",
+    "नाही",
+    "नहीं",
+    "unrelated",
+  ]) {
+    const t = new Teacher(memory());
+    t.reply("Hindi", 0.1);
+    t.reply(no, 0);
+    assert.equal(t.step, 0);
+    assert.equal(t.pending, "");
+    assert.equal(t.lang, "en");
+    t.reply("Marathi", 0.1);
+    assert.equal(t.lang, "mr");
+    assert.equal(t.step, 1);
+  }
+});
+test("a direct correction during confirmation counts exactly once", () => {
+  const t = begin();
+  t.reply("wrong answer", 0);
+  assert.ok(t.pending);
+  assert.ok(t.reply("very well", 0).success);
+  assert.equal(t.pending, "");
+  assert.equal(t.index, 1);
+  t.reply("yes", 0);
+  assert.equal(t.index, 1);
+  assert.equal(t.pending, "");
+});
+test("same incorrect transcript cannot trigger a confirmation cycle", () => {
+  const t = begin();
+  t.reply("wrong answer", 0);
+  t.reply("yes please", 0);
+  for (let i = 0; i < 4; i++) {
+    assert.equal(t.reply("wrong answer", 0).success, false);
+    assert.equal(t.pending, "");
+  }
+  assert.equal(t.wins, 0);
+  assert.ok(t.reply("I am good", 0).success);
+});
+test("a recognized low-confidence warm-up goes straight to practice", () => {
+  const t = begin(memory(), "intermediate");
+  t.reply("I am happy", 0);
+  assert.equal(t.pending, "");
+  assert.equal(t.opening, false);
+  assert.equal(t.wins, 0);
+});
+test("12 consecutive recognition turns across the level boundary with no manual restart", (ctx) => {
+  ctx.mock.timers.enable({ apis: ["setTimeout"] });
+  const t = begin(),
+    inputs = stages
+      .flat()
+      .slice(0, 12)
+      .map((a, i) => (i ? a.targetText : "I am fine"));
+  let speaking = false,
+    listening = false,
+    end,
+    respond,
+    starts = 0;
+  const v = new Voice(
+    {
+      speak(text, rate, finish) {
+        assert.ok(!listening && !speaking);
+        speaking = true;
+        end = finish;
+        return () => {
+          speaking = false;
+        };
+      },
+      listen(answer, fail, lang, started) {
+        assert.ok(!speaking && !listening);
+        assert.equal(lang, "en");
+        listening = true;
+        starts++;
+        respond = answer;
+        started();
+        return () => {
+          listening = false;
+        };
+      },
+    },
+    (state) => assert.notEqual(state, "error"),
+    (s, c) => t.reply(s, c),
+  );
+  v.plan = () => t.speech;
+  v.play(t.prompt);
+  for (const [i, s] of inputs.entries()) {
+    end();
+    ctx.mock.timers.tick(400);
+    assert.ok(listening);
+    respond(s, i % 2 ? 0.1 : 0);
+    assert.equal(listening, false);
+    ctx.mock.timers.tick(350);
+    assert.equal(t.wins, i + 1);
+    assert.equal(t.pending, "");
+    ctx.mock.timers.tick(950);
+    assert.ok(speaking);
+  }
+  end();
+  ctx.mock.timers.tick(400);
+  assert.equal(starts, 13);
+  assert.equal(t.level, 2);
+  assert.equal(t.index, 2);
+  v.pause();
+  assert.ok(!listening);
 });

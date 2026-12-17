@@ -50,6 +50,22 @@ export function feedback(s: string, target: string, lang: Language = "en") {
     "”."
   );
 }
+// Confirmation is a single follow-up, never another lesson answer.
+export function confirmation(raw: string): "yes" | "no" | undefined {
+  const text = normalizeText(raw.replace(/\bthat[’']s\b/gi, "that is"));
+  if (
+    /^(?:no|nope|no thanks|not correct|not right|no mithu|नहीं|नही|नाही|जी नहीं|नको|नकोय|नो)$/.test(
+      text,
+    )
+  )
+    return "no";
+  if (
+    /^(?:(?:yes|yeah|yep|yes please|yes mithu|yes please mithu|yes it is|yes that is correct|yes that is right|that is correct|that is right|correct|right|absolutely|हो|होय|हाँ|हां|जी हाँ|जी हां|सही|बरोबर|येस|यस|haan|han|ho|hoy)(?: |$)){1,3}$/.test(
+      text,
+    )
+  )
+    return "yes";
+}
 export class Teacher implements Provider {
   profile: Profile;
   store?: Store;
@@ -59,6 +75,7 @@ export class Teacher implements Provider {
   retry = false;
   private lastAttempt = "";
   pending = "";
+  private askedFor = "";
   nickname = "";
   constructor(store?: Store) {
     this.store = store;
@@ -175,40 +192,37 @@ export class Teacher implements Provider {
     if (this.conflict)
       return say("Progress changed in another tab. Reload to continue.");
     if (this.done) return say(this.prompt);
-    if (this.pending) {
-      const previous = this.pending;
-      this.pending = "";
-      if (
-        !/^(yes|correct|right|yeah|हो|होय|हाँ|हां|जी हाँ|सही|बरोबर)$/i.test(
-          normalizeText(input),
-        )
-      )
-        return say(this.prompt);
-      input = previous;
-    } else if (
-      c < 0.65 &&
-      this.step === 6 &&
-      !this.opening &&
-      evaluateSentenceAttempt(
-        input,
-        this.activity.type === "conversation_turn"
-          ? this.activity.answerVariants[0]
-          : this.activity.targetText,
-        this.activity.type === "conversation_turn"
-          ? this.activity.answerVariants.slice(1)
-          : this.activity.answerVariants,
-        1,
-      ).passed
-    ) {
-      // A correct transcript is sufficient for scripted practice, even when
-      // the browser reports low or zero recognition confidence.
-    } else if (c < 0.65 && input.length <= 60) {
-      this.pending = input;
-      return say("I heard “" + input + "”. Is that right?");
-    } else if (c < 0.65) return say("Could you try again? " + this.prompt);
+    const decision = confirmation(input);
+    const previous = this.pending;
+    this.pending = "";
+    if (previous) {
+      if (decision === "no") return say(this.prompt);
+      if (decision === "yes") input = previous;
+      else if (
+        this.step < 6 &&
+        normalizeText(input) !== normalizeText(previous)
+      ) {
+        // A new explicit choice can replace the tentative language. Avoid
+        // saving an unrecognised confirmation as an onboarding field.
+        if (this.step !== 0 || !language(input)) return say(this.prompt);
+      }
+      // During practice, score a replacement utterance directly below.
+    } else if (decision) {
+      return say(this.prompt);
+    }
     const s = normalizeText(input);
     if (!s) return say(this.prompt);
+    const turn = this.step < 6 ? "setup-" + this.step : this.activity.id;
+    const uncertain =
+      !previous && c < 0.65 && this.askedFor !== turn && input.length <= 60;
+    const ask = () => {
+      this.askedFor = turn;
+      this.pending = input;
+      return say("I heard “" + input + "”. Is that right?");
+    };
     if (this.step < 6) {
+      if (uncertain && s !== "skip" && (this.step !== 0 || language(input)))
+        return ask();
       let intro = "";
       if (this.step === 0) {
         const choice = language(input);
@@ -265,6 +279,7 @@ export class Teacher implements Provider {
         1,
       ).passed
     ) {
+      if (uncertain && !this.retry) return ask();
       this.retry = true;
       this.lastAttempt = s;
       return say(
