@@ -48,7 +48,9 @@ function setup(ctx) {
         Object.assign(a, { end, fail });
         return () => events.push("stop");
       },
-      listen(answer, fail) {
+      listen(answer, fail, lang, started) {
+        a.lang = lang;
+        started();
         Object.assign(a, { answer, fail });
         return () => events.push("abort");
       },
@@ -74,6 +76,7 @@ test("hands free cycle", (ctx) => {
     "speaking",
     "stop",
     "responding",
+    "requesting",
     "listening",
     "abort",
     "processing",
@@ -81,6 +84,7 @@ test("hands free cycle", (ctx) => {
     "speaking",
     "stop",
     "responding",
+    "requesting",
     "listening",
   ]);
 });
@@ -117,4 +121,325 @@ test("denial and recovery", (ctx) => {
   v.play("retry");
   tick(30000);
   assert.equal(events.at(-1), "error");
+});
+
+import { language, placement } from "../src/studio/onboarding.ts";
+import { browser, selectVoice, locales } from "../src/studio/browser.ts";
+import { credit, stages, key } from "../src/studio/progress.ts";
+import { feedback } from "../src/studio/teacher.ts";
+import { existsSync } from "node:fs";
+function memory() {
+  const data = new Map();
+  return {
+    getItem: (k) => data.get(k),
+    setItem: (k, v) => data.set(k, v),
+    removeItem: (k) => data.delete(k),
+  };
+}
+function begin(db = memory(), stage = "beginner") {
+  const t = new Teacher(db);
+  for (const s of [
+    "मराठी please",
+    "माझे नाव सई",
+    "child",
+    "student",
+    "travel",
+    stage,
+  ])
+    t.reply(s, 1);
+  return t;
+}
+test("mixed and native language choices", () => {
+  for (const [input, code] of [
+    ["please use मराठी", "mr"],
+    ["मुझे Hindi चाहिए", "hi"],
+    ["हिन्दी", "hi"],
+    ["इंग्रजी please", "en"],
+    ["English", "en"],
+    ["unknown", undefined],
+  ])
+    assert.equal(language(input), code);
+  assert.equal(placement("मध्यम"), 2);
+  assert.equal(placement("उन्नत"), 3);
+});
+test("select matching Indian voice, same-language fallback or no match", () => {
+  const voices = [{ lang: "hi-US" }, { lang: "hi_IN" }, { lang: "en-GB" }];
+  assert.equal(selectVoice(voices, "hi"), voices[1]);
+  assert.equal(selectVoice(voices, "en"), voices[2]);
+  assert.equal(selectVoice(voices, "mr"), undefined);
+});
+test("browser synthesizes native hints and falls back to English when missing", () => {
+  const calls = [],
+    notices = [];
+  globalThis.window = {
+    speechSynthesis: {
+      getVoices: () => [{ lang: "mr-IN" }],
+      resume() {},
+      speak: (u) => calls.push(u),
+      cancel() {},
+    },
+    SpeechSynthesisUtterance: class {
+      constructor(text) {
+        this.text = text;
+      }
+    },
+  };
+  globalThis.SpeechSynthesisUtterance = window.SpeechSynthesisUtterance;
+  try {
+    for (const lang of ["mr", "hi"])
+      browser.speak(
+        "Nickname?",
+        1,
+        () => {},
+        assert.fail,
+        { lang, hint: "नाव?", done: false },
+        (s) => notices.push(s),
+      );
+    assert.deepEqual(
+      calls.map((u) => [u.lang, u.text]),
+      [
+        ["mr-IN", "नाव?"],
+        ["en-IN", "Nickname?"],
+      ],
+    );
+    assert.equal(notices.length, 1);
+  } finally {
+    delete globalThis.window;
+    delete globalThis.SpeechSynthesisUtterance;
+  }
+});
+test("recognizer locales, abort and missing browser support", () => {
+  let mic;
+  globalThis.window = {
+    SpeechRecognition: class {
+      start() {
+        mic = this;
+      }
+      abort() {
+        this.stopped = true;
+      }
+    },
+  };
+  try {
+    for (const lang of ["mr", "hi", "en"]) {
+      const stop = browser.listen(assert.fail, assert.fail, lang, () => {});
+      assert.equal(mic.lang, locales[lang]);
+      stop();
+      assert.ok(mic.stopped);
+      mic.onend();
+    }
+    delete window.SpeechRecognition;
+    let reason;
+    browser.listen(
+      assert.fail,
+      (r) => (reason = r),
+      "mr",
+      () => {},
+    );
+    assert.equal(reason, "unsupported");
+  } finally {
+    delete globalThis.window;
+  }
+});
+test("onboarding reload excludes private replies and switches to English practice", () => {
+  const db = memory(),
+    t = new Teacher(db);
+  t.reply("Hindi", 1);
+  assert.equal(t.speech.lang, "hi");
+  t.reply("मेरा नाम रिया", 1);
+  const next = new Teacher(db);
+  assert.equal(next.step, 2);
+  assert.equal(next.lang, "hi");
+  assert.equal(next.nickname, "");
+  assert.equal(next.profile.id, t.profile.id);
+  for (const s of ["child", "school", "travel", "मध्यम"]) next.reply(s, 1);
+  assert.equal(next.level, 2);
+  assert.equal(next.speech.lang, "en");
+  assert.doesNotMatch(
+    db.getItem(key),
+    /रिया|child|school|travel|transcript|nickname|consent/,
+  );
+});
+test("native confirmation", () => {
+  const t = new Teacher(memory());
+  t.reply("Marathi", 1);
+  t.reply("Sam", 0.1);
+  assert.equal(t.step, 1);
+  t.reply("हो", 1);
+  assert.equal(t.step, 2);
+});
+test("first lesson asks for an answer and counts one approved response only", () => {
+  const db = memory(),
+    t = begin(db);
+  assert.equal(t.prompt, "How are you?");
+  assert.equal(t.reply(t.prompt, 1).success, false);
+  assert.equal(t.reply("Very well", 1).success, true);
+  assert.equal(t.reply("Very well", 1).success, false);
+  assert.equal(t.wins, 1);
+  assert.equal(t.today, 1);
+  const next = new Teacher(db);
+  assert.equal(next.index, 1);
+  assert.equal(next.lang, "mr");
+  assert.equal(next.reply("goodnight", 1).success, true);
+  assert.equal(next.reply("how may i help you", 1).success, true);
+});
+test("all 30 lessons survive reload, unlock levels, award badges and stop", () => {
+  const db = memory();
+  let t = begin(db);
+  assert.deepEqual(
+    stages.map((l) => l.length),
+    [10, 10, 10],
+  );
+  for (const [i, a] of stages.flat().entries()) {
+    assert.equal(t.activity.id, a.id);
+    assert.equal(t.level, 1 + Math.floor(i / 10));
+    assert.ok(t.reply(i ? a.targetText : "I’m fine", 1).success);
+    t = new Teacher(db);
+    assert.equal(t.wins, i + 1);
+    assert.equal(t.profile.badges.length, Math.floor((i + 1) / 10));
+  }
+  assert.ok(t.done);
+  assert.equal(t.level, 3);
+  assert.equal(t.index, 9);
+  assert.ok(!t.reply(t.activity.targetText, 1).success);
+  assert.equal(t.wins, 30);
+  assert.match(t.prompt, /finished Advanced/);
+});
+test("advanced placement does not award skipped badges", () => {
+  const t = begin(memory(), "advanced");
+  t.reply("I feel fine", 1);
+  for (const a of stages[2]) t.reply(a.targetText, 1);
+  assert.deepEqual(t.profile.badges, ["Advanced speaker"]);
+  assert.equal(t.wins, 10);
+  assert.ok(t.done);
+});
+test("day rollover preserves permanent progression and rejects duplicate and out of order credit", () => {
+  const t = begin();
+  const p = t.profile;
+  assert.ok(credit(p, stages[0][0].id, "yesterday"));
+  assert.ok(!credit(p, stages[0][0].id, "today"));
+  assert.ok(!credit(p, stages[0][3].id, "today"));
+  assert.ok(credit(p, stages[0][1].id, "today"));
+  assert.equal(p.daily.ids.length, 1);
+  assert.equal(t.wins, 2);
+});
+test("corrupt or blocked storage remains usable", () => {
+  const db = memory();
+  db.setItem(key, "{");
+  assert.equal(new Teacher(db).step, 0);
+  const t = begin({
+    getItem() {
+      throw Error();
+    },
+    setItem() {
+      throw Error();
+    },
+  });
+  assert.equal(t.saved, false);
+  assert.equal(t.step, 6);
+});
+test("ordered transcription, negation, contractions and number equivalents", () => {
+  for (const [spoken, target, ok] of [
+    ["I didn’t understand that", "I did not understand that", true],
+    ["I did understand that", "I did not understand that", false],
+    ["I won’t call", "I will call", false],
+    ["2 tickets", "two tickets", true],
+    ["to tickets", "two tickets", false],
+    ["I need a doctor", "I need a driver", false],
+    ["I can go", "I can’t go", false],
+    ["please please stop", "please stop", false],
+    ["ill", "I will", false],
+  ])
+    assert.equal(match(spoken, target).passed, ok);
+  assert.match(feedback("you are", "are you"), /order/);
+  assert.match(feedback("i never go", "I go"), /negative/);
+});
+test("language rejection retries English once and stops on second rejection", (ctx) => {
+  const { a, v, events, tick } = setup(ctx);
+  v.plan = () => ({ lang: "mr", hint: "नाव?", done: false });
+  v.play("name");
+  a.end();
+  tick(400);
+  assert.equal(a.lang, "mr");
+  a.fail("language-not-supported");
+  assert.equal(a.lang, "en");
+  assert.ok(events.includes("abort"));
+  a.fail("language-not-supported");
+  assert.equal(events.at(-1), "error");
+});
+test("replay aborts microphone and ignores late answer and old end events", (ctx) => {
+  const { a, v, events, tick } = setup(ctx);
+  const end = a.end;
+  end();
+  tick(400);
+  const late = a.answer;
+  v.play("repeat");
+  late("wrong", 1);
+  end();
+  tick(400);
+  assert.deepEqual(events.slice(-2), ["abort", "speaking"]);
+  a.end();
+  v.pause();
+  tick(400);
+  assert.equal(events.at(-1), "paused");
+});
+test("network interruption and retry", (ctx) => {
+  const { a, v, events, tick } = setup(ctx);
+  a.end();
+  tick(400);
+  a.fail("network");
+  assert.equal(events.at(-1), "error");
+  v.play("again");
+  a.end();
+  tick(400);
+  assert.equal(events.at(-1), "listening");
+});
+test("course completion never restarts microphone", (ctx) => {
+  const { a, v, events, tick } = setup(ctx);
+  v.plan = () => ({ lang: "en", hint: "", done: true });
+  v.play("finished");
+  a.end();
+  tick(400);
+  assert.equal(events.at(-1), "paused");
+  assert.ok(!a.answer);
+});
+test("all fallback image files exist", () => {
+  for (const pose of [
+    "idle",
+    "wave",
+    "talking",
+    "listening",
+    "thinking",
+    "point",
+    "happy",
+    "celebrate",
+    "retry",
+  ])
+    assert.ok(
+      existsSync(
+        new URL("../public/mascot/mithu_" + pose + ".png", import.meta.url),
+      ),
+    );
+});
+
+test("daily star survives rollover without double credit", () => {
+  const db = memory(),
+    t = begin(db);
+  for (const a of stages[0].slice(0, 6)) credit(t.profile, a.id, "day one");
+  credit(t.profile, stages[0][6].id, "day two");
+  t.save();
+  const after = new Teacher(db);
+  assert.deepEqual(after.profile.starDays, ["day one"]);
+  assert.equal(after.profile.daily.ids.length, 1);
+  assert.equal(after.wins, 7);
+});
+test("pause during processing prevents evaluation", (ctx) => {
+  const { a, v, events, tick } = setup(ctx);
+  a.end();
+  tick(400);
+  a.answer("late", 1);
+  v.pause();
+  tick(5000);
+  assert.equal(events.at(-1), "paused");
+  assert.ok(!events.includes("celebrating"));
 });

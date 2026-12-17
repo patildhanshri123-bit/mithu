@@ -1,6 +1,9 @@
+import type { Language } from "./onboarding.ts";
+export type SpeechPlan = { lang: Language; hint: string; done: boolean };
 export type State =
   | "idle"
   | "speaking"
+  | "requesting"
   | "listening"
   | "processing"
   | "responding"
@@ -13,10 +16,14 @@ export interface AudioPort {
     rate: number,
     end: () => void,
     fail: (reason: string) => void,
+    plan: SpeechPlan,
+    notice: (s: string) => void,
   ): () => void;
   listen(
     answer: (s: string, c: number) => void,
     fail: (reason: string) => void,
+    lang: Language,
+    started: () => void,
   ): () => void;
 }
 export class Voice {
@@ -29,6 +36,9 @@ export class Voice {
     text: string,
     confidence: number,
   ) => { line: string; success: boolean };
+  plan: () => SpeechPlan = () => ({ lang: "en", hint: "", done: false });
+  notice = (s: string) => {};
+  englishMic = false;
   rate = 0.9;
   muted = false;
   constructor(audio: AudioPort, show: Voice["show"], teach: Voice["teach"]) {
@@ -52,6 +62,8 @@ export class Voice {
   }
   play(text: string, retries = 0) {
     const id = this.cancel();
+    const plan = this.plan();
+    this.notice("");
     this.show("speaking", "");
     const fail = (message: string) =>
       this.guard(id, () => this.pause("error", message));
@@ -65,6 +77,10 @@ export class Voice {
         this.rate,
         () =>
           this.guard(id, () => {
+            if (plan.done) {
+              this.pause("paused", "Course complete");
+              return;
+            }
             const next = this.cancel();
             this.show("responding", "");
             this.timer = setTimeout(
@@ -73,8 +89,11 @@ export class Voice {
             );
           }),
         fail,
+        plan,
+        (s) => this.guard(id, () => this.notice(s)),
       );
       if (id === this.generation) this.stop = stop;
+      else stop();
     } catch {
       fail("Voice unavailable. Read the caption and type below.");
     }
@@ -85,9 +104,25 @@ export class Voice {
       return;
     }
     const id = this.cancel();
-    this.show("listening", "");
+    const lang = this.englishMic ? "en" : this.plan().lang;
+    this.show("requesting", "Waiting for microphone…");
     const fail = (reason: string) =>
       this.guard(id, () => {
+        if (reason === "language-not-supported" && lang !== "en") {
+          this.englishMic = true;
+          this.notice(
+            "This speech service rejected the language. Trying English input. You can also type.",
+          );
+          this.listen(text, retries);
+          return;
+        }
+        if (reason === "unsupported" || reason === "language-not-supported") {
+          this.pause(
+            "error",
+            "Voice input unavailable here. Type your answer below.",
+          );
+          return;
+        }
         if (["no-speech", "ended"].includes(reason) && retries < 1) {
           this.play(text, retries + 1);
           return;
@@ -109,13 +144,25 @@ export class Voice {
             s.trim() ? this.answer(s, c) : fail("no-speech"),
           ),
         fail,
+        lang,
+        () =>
+          this.guard(id, () =>
+            this.show(
+              "listening",
+              "Mic on · " +
+                { mr: "मराठी", hi: "हिंदी", en: "English" }[lang] +
+                " requested",
+            ),
+          ),
       );
       if (id === this.generation) this.stop = stop;
+      else stop();
     } catch {
       fail("unsupported");
     }
   }
   answer(s: string, c = 1) {
+    if (this.plan().done) return;
     if (!s.trim() || s.length > 180) {
       this.pause("error", "Use a short answer of up to 180 characters.");
       return;

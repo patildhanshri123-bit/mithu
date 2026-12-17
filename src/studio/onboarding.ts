@@ -12,8 +12,8 @@ export const questions = [
   ],
   [
     "Are you a child, teen or adult?",
-    "तुझा वयोगट कोणता?",
-    "तुम्हारी उम्र किस वर्ग में है?",
+    "तुझा वयोगट कोणता? लहान मूल, किशोर की प्रौढ?",
+    "तुम किस उम्र के हो? बच्चे, किशोर या वयस्क?",
   ],
   ["What do you do?", "तू काय करतोस किंवा करतेस?", "आप क्या करते हैं?"],
   [
@@ -23,20 +23,16 @@ export const questions = [
   ],
   [
     "How comfortable are you speaking English? Say beginner, intermediate or advanced.",
-    "इंग्रजी बोलणे किती सहज वाटते?",
-    "अंग्रेज़ी बोलना कितना आसान लगता है?",
+    "इंग्रजी बोलणे किती सहज वाटते? नवशिक्या, मध्यम किंवा प्रगत निवड.",
+    "अंग्रेज़ी बोलना कितना आसान लगता है? शुरुआती, मध्यम या उन्नत चुनें।",
   ],
 ];
 export function language(s: string): Language | undefined {
   if (/marathi|मराठी/i.test(s)) return "mr";
-  if (/hindi|हिंदी/i.test(s)) return "hi";
-  if (/english|इंग्रजी|अंग्रेज़ी/i.test(s)) return "en";
+  if (/hindi|हिंदी|हिन्दी/i.test(s)) return "hi";
+  if (/english|इंग्रजी|अंग्रेज़ी|अंग्रेजी|इंग्लिश/i.test(s)) return "en";
 }
-export interface Profile {
-  language: Language;
-  level: number;
-  completed: number;
-}
+import type { Profile } from "./progress.ts";
 export interface Account {
   login(method: "google" | "email"): Promise<string>;
   logout(): Promise<void>;
@@ -49,8 +45,12 @@ export interface Placement {
   estimate(answers: readonly string[]): number;
 }
 export function placement(s: string) {
-  if (/not |beginner|little|basic|nervous/i.test(s)) return 1;
-  if (/advanced|fluent|very comfortable/i.test(s)) return 3;
-  if (/intermediate|some|comfortable|okay/i.test(s)) return 2;
+  if (
+    /not |beginner|little|basic|nervous|शुरुआत|नवीन|नवशिक|थोड|थोड़|बिगिनर/i.test(s)
+  )
+    return 1;
+  if (/advanced|fluent|very comfortable|प्रगत|उन्नत|धाराप्रवाह|एडवांस/i.test(s))
+    return 3;
+  if (/intermediate|some|comfortable|okay|मध्यम|इंटरमीडिएट/i.test(s)) return 2;
   return 1;
 }

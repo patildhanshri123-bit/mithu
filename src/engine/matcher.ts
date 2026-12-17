@@ -26,13 +26,19 @@ const CONTRACTION_MAP: Record<string, string> = {
   "didn't": "did not",
   didnt: "did not",
   "i'll": "i will",
-  ill: "i will",
+  "won't": "will not",
+  "isn't": "is not",
+  "aren't": "are not",
+  "doesn't": "does not",
+  "i've": "i have",
+  "couldn't": "could not",
+  "wouldn't": "would not",
   "can't": "cannot",
   cant: "cannot",
   "don't": "do not",
   dont: "do not",
   "it's": "it is",
-  its: "it is",
+
   "let's": "let us",
 };
 
@@ -44,7 +50,9 @@ export function normalizeText(raw: string): string {
       /^[^\p{L}\p{M}\p{N}']+|[^\p{L}\p{M}\p{N}']+$/gu,
       "",
     );
-    return CONTRACTION_MAP[cleanTok] ?? tok;
+    return Object.hasOwn(CONTRACTION_MAP, cleanTok)
+      ? CONTRACTION_MAP[cleanTok]
+      : tok;
   });
   return preTokens
     .join(" ")

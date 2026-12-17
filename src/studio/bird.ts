@@ -16,7 +16,11 @@ export function mount(canvas: HTMLCanvasElement, pose: () => Pose) {
     alpha: true,
     antialias: true,
   });
-  renderer.setSize(560, 560, false);
+  const size = Math.min(
+    560,
+    Math.ceil((canvas.clientWidth || 280) * Math.min(2, devicePixelRatio)),
+  );
+  renderer.setSize(size, size, false);
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-2, 2, 2, -2, 0.1, 20);
   camera.position.z = 7;
@@ -134,9 +138,16 @@ export function mount(canvas: HTMLCanvasElement, pose: () => Pose) {
   let frame = 0,
     last = -100;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let staticPose: Pose | undefined;
   function draw(ms: number) {
     frame = requestAnimationFrame(draw);
-    if (ms - last < 33) return;
+    if (
+      document.hidden ||
+      ms - last < 40 ||
+      (reduced.matches && pose() === staticPose)
+    )
+      return;
+    staticPose = reduced.matches ? pose() : undefined;
     last = ms;
     const p = pose(),
       t = reduced.matches ? 0 : ms / 1000;
@@ -158,7 +169,7 @@ export function mount(canvas: HTMLCanvasElement, pose: () => Pose) {
     head.rotation.y = p === "thinking" ? 0.34 : 0.085 * Math.sin(t * 1.6);
     head.rotation.x = p === "retry" ? 0.12 : p === "listening" ? 0.08 : 0;
     for (const e of eyes)
-      e.scale.y = Math.min(1, 0.06 + Math.abs(((t + 2) % 4.1) - 2.05) * 12);
+      e.scale.y = reduced.matches ? 1 : Math.min(1, 0.06 + Math.abs(((t + 2) % 4.1) - 2.05) * 12);
     jaw.position.y =
       -0.439 - (p === "talking" ? 0.158 * Math.abs(Math.sin(14 * t)) : 0);
     wings[0].rotation.z = dance ? -1.45 + 0.38 * Math.sin(t * 11) : -0.28;

@@ -1,51 +1,136 @@
-import curriculum from "../data/curriculum.json" with { type: "json" };
 import mr from "../data/lang/mr.json" with { type: "json" };
 import hi from "../data/lang/hi.json" with { type: "json" };
 import { normalizeText, evaluateSentenceAttempt } from "../engine/matcher.ts";
 import { language, placement, questions, type Language } from "./onboarding.ts";
+import {
+  restore,
+  position,
+  credit,
+  stages,
+  key,
+  type Store,
+  type Profile,
+} from "./progress.ts";
 export interface Provider {
   reply(input: string, confidence: number): { line: string; success: boolean };
 }
-const stages = curriculum.levels.map((l) =>
-  l.units.flatMap((u) => u.activities),
-);
+export function feedback(s: string, target: string) {
+  const expected = normalizeText(target);
+  const neg = /\b(not|never|no|cannot|nothing|without)\b/;
+  if (neg.test(s) !== neg.test(expected))
+    return "A negative changes the meaning. Listen for the difference.";
+  const words = s.split(" "),
+    goal = expected.split(" ");
+  if ([...words].sort().join(" ") === [...goal].sort().join(" "))
+    return "You have the words! Let’s put them in order.";
+  const i = goal.findIndex((word, i) => words[i] !== word);
+  if (words.length > goal.length)
+    return "Try again with just the words in the caption.";
+  return (
+    "Almost there. Listen for “" +
+    goal.slice(Math.max(0, i), Math.max(0, i) + 2).join(" ") +
+    "”."
+  );
+}
 export class Teacher implements Provider {
-  step = 0;
-  lang: Language = "en";
-  level = 1;
-  index = 0;
-  wins = 0;
+  profile: Profile;
+  store?: Store;
+  saved = true;
   retry = false;
   pending = "";
   nickname = "";
-  opening = true;
+  constructor(store?: Store) {
+    this.store = store;
+    this.profile = restore(store);
+  }
+  save() {
+    this.profile.updatedAt = Date.now();
+    try {
+      if (this.store) {
+        this.store.setItem(key, JSON.stringify(this.profile));
+        this.saved = true;
+      } else this.saved = false;
+    } catch {
+      this.saved = false;
+    }
+  }
+  get step() {
+    return this.profile.step;
+  }
+  get lang() {
+    return this.profile.language;
+  }
+  set lang(lang: Language) {
+    this.profile.language = lang;
+    this.save();
+  }
+  get level() {
+    return position(this.profile).level;
+  }
+  get index() {
+    return position(this.profile).index;
+  }
+  get done() {
+    return position(this.profile).done;
+  }
+  get wins() {
+    return this.profile.completed.length;
+  }
+  get today() {
+    return this.profile.daily.date === new Date().toDateString()
+      ? this.profile.daily.ids.length
+      : 0;
+  }
   get activity() {
-    return stages[this.level - 1][this.index]!;
+    return stages[this.level - 1][this.index];
+  }
+  get opening() {
+    return !this.profile.warmedUp;
   }
   get prompt() {
-    if (this.step < questions.length) return questions[this.step][0];
+    if (this.step < 6) return questions[this.step][0];
+    if (this.done)
+      return "You finished Advanced! You’ve completed all lessons from your starting level.";
     if (this.opening) return "How are you feeling today?";
-    return "Can you say this? " + this.activity.targetText;
+    return this.activity.type === "conversation_turn"
+      ? this.activity.targetText
+      : "Repeat after me. " + this.activity.targetText;
   }
   get hint() {
-    if (this.lang === "en") return "";
+    if (this.lang === "en" || this.done) return "";
     const m = this.lang === "mr";
+    if (this.pending)
+      return m
+        ? "मी बरोबर ऐकले का? हो किंवा नाही म्हणा."
+        : "क्या मैंने सही सुना? हाँ या नहीं कहें।";
     if (this.step < 6) return questions[this.step][m ? 1 : 2];
-    if (this.opening) return m ? "आज तुला कसे वाटते?" : "आज आपको कैसा लग रहा है?";
+    if (this.opening)
+      return m
+        ? "आज तुला कसे वाटते? इंग्रजीत सांग."
+        : "आज आपको कैसा लग रहा है? अंग्रेज़ी में बताइए।";
     const pack: Record<string, { text: string }> = m
       ? mr.sentences
       : hi.sentences;
     return (
-      (this.retry ? (m ? "शब्दांचा क्रम तपास. " : "शब्दों का क्रम जाँचें। ") : "") +
+      (this.retry ? (m ? "पुन्हा प्रयत्न करूया. " : "फिर कोशिश करते हैं। ") : "") +
       (pack[this.activity.sentenceId]?.text ?? "")
     );
   }
+  get speech() {
+    const lang = this.step < 6 ? this.lang : "en";
+    return { lang, hint: lang === "en" ? "" : this.hint, done: this.done };
+  }
   reply(input: string, c: number) {
     const say = (line: string, success = false) => ({ line, success });
+    if (this.done) return say(this.prompt);
     if (this.pending) {
       const previous = this.pending;
       this.pending = "";
-      if (!/^(yes|correct|right|yeah)$/i.test(normalizeText(input)))
+      if (
+        !/^(yes|correct|right|yeah|हो|होय|हाँ|हां|जी हाँ|सही|बरोबर)$/i.test(
+          normalizeText(input),
+        )
+      )
         return say(this.prompt);
       input = previous;
     } else if (c < 0.65 && input.length <= 60) {
@@ -59,19 +144,25 @@ export class Teacher implements Provider {
       if (this.step === 0) {
         const choice = language(input);
         if (!choice && s !== "skip") return say(this.prompt);
-        this.lang = choice ?? this.lang;
+        this.profile.language = choice ?? "en";
       }
-      if (this.step === 1 && s !== "skip") {
-        const name = s.replace(/^(my name is|i am|call me) /, "").split(" ")[0];
+      if (this.step === 1 && !/^(skip|छोड़ें|पुढे|वगळा|स्किप)$/.test(s)) {
+        const name = s
+          .replace(/^(my name is|i am|call me|मेरा नाम|माझे नाव|माझं नाव) /, "")
+          .split(" ")[0];
         if (/^[\p{L}\p{M}]{1,20}$/u.test(name)) {
           this.nickname = name[0].toUpperCase() + name.slice(1);
           intro = "Nice to meet you, " + this.nickname + "! ";
         }
       }
-      if (this.step === 4 && /work|job|interview/.test(s))
+      if (this.step === 4 && /work|job|interview|नोकरी|नौकरी/.test(s))
         intro = "We can practise English for work. ";
-      if (this.step === 5) this.level = placement(s);
-      this.step++;
+      if (this.step === 5)
+        this.profile.start = Math.min(placement(s), stages.length);
+      if (this.step === 5 && this.profile.start === 1)
+        this.profile.warmedUp = true;
+      this.profile.step++;
+      this.save();
       return say(intro + this.prompt);
     }
     if (this.opening) {
@@ -84,8 +175,9 @@ export class Teacher implements Provider {
           "Use “I am” before a feeling. Try “I am happy” or “I am tired”.",
         );
       }
-      this.opening = false;
+      this.profile.warmedUp = true;
       this.retry = false;
+      this.save();
       return say(
         (/sad|tired|nervous|not well/.test(feeling)
           ? "Let’s take it slowly. "
@@ -93,26 +185,34 @@ export class Teacher implements Provider {
       );
     }
     const a = this.activity;
-    if (!evaluateSentenceAttempt(input, a.targetText, [], 1).passed) {
+    const conversation = a.type === "conversation_turn";
+    const [first, ...rest] = a.answerVariants;
+    if (
+      !evaluateSentenceAttempt(
+        input,
+        conversation ? first : a.targetText,
+        conversation ? rest : a.answerVariants,
+        1,
+      ).passed
+    ) {
       this.retry = true;
-      const neg = /\b(not|never|no|cannot)\b/;
       return say(
-        (neg.test(s) !== neg.test(normalizeText(a.targetText))
-          ? "A negative changes the meaning. "
-          : "Check the words and their order. ") +
-          "Try again. " +
-          a.targetText,
+        conversation
+          ? "Try answering with “I’m fine, thank you.” How are you?"
+          : feedback(s, a.targetText) + " Try again. " + a.targetText,
       );
     }
     this.retry = false;
-    this.wins++;
-    if (++this.index === stages[this.level - 1].length) {
-      this.index = 0;
-      this.level = Math.min(stages.length, this.level + 1);
-    }
-    return say(
-      (this.wins % 5 ? "Nicely said! " : "Five more sentences! ") + this.prompt,
-      true,
-    );
+    const before = this.profile.badges.length;
+    if (!credit(this.profile, a.id, new Date().toDateString()))
+      return say(this.prompt);
+    this.save();
+    const praise =
+      this.profile.badges.length > before
+        ? "You earned the " + this.profile.badges.at(-1) + " badge! "
+        : this.today === 5
+          ? "Daily star earned! "
+          : "Nicely said! ";
+    return say(praise + this.prompt, true);
   }
 }

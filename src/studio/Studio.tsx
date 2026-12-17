@@ -10,6 +10,7 @@ import {
   Play,
   AudioLines,
 } from "lucide-react";
+import { local, key, names, stages } from "./progress";
 import { Teacher } from "./teacher";
 import { Voice, type State } from "./voice";
 import { browser } from "./browser";
@@ -24,7 +25,12 @@ function Bird({ pose }: { pose: Pose }) {
     const canvas = ref.current!;
     let closed = false,
       dispose: (() => void) | undefined;
-    const fail = () => set(true);
+    const fail = () => {
+      closed = true;
+      dispose?.();
+      dispose = undefined;
+      set(true);
+    };
     canvas.addEventListener("webglcontextlost", fail);
     if ((navigator as Navigator & { deviceMemory?: number }).deviceMemory! <= 2)
       fail();
@@ -55,23 +61,15 @@ function Bird({ pose }: { pose: Pose }) {
     </div>
   );
 }
-const day = () => new Date().toDateString();
-function today() {
-  try {
-    return Number(localStorage.getItem("bola:" + day())) || 0;
-  } catch {
-    return 0;
-  }
-}
 export default function Studio() {
-  const [t] = useState(() => new Teacher());
+  const [t] = useState(() => new Teacher(local()));
   const [line, caption] = useState(t.prompt),
     [state, status] = useState<State>("idle"),
     [message, note] = useState("");
   const [draft, type] = useState(""),
     [rate, speed] = useState(0.9),
     [allowed, consent] = useState(false);
-  const [count, progress] = useState(today),
+  const [notice, warn] = useState(""),
     [panel, open] = useState(""),
     [lang, setLang] = useState(t.lang);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -87,19 +85,23 @@ export default function Studio() {
           const reply = t.reply(s, c);
           caption(reply.line);
           setLang(t.lang);
-          if (reply.success) {
-            const n = today() + 1;
-            progress(n);
-            try {
-              localStorage.setItem("bola:" + day(), String(n));
-            } catch {
-              progress(t.wins);
-            }
-          }
           return reply;
         },
       ),
   );
+  v.plan = () => t.speech;
+  v.notice = warn;
+  const count = t.today;
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => refresh((n) => n + 1), 60000);
+    return () => clearInterval(id);
+  }, []);
+  function submit(text: string) {
+    v.muted = !allowed;
+    v.answer(text);
+    type("");
+  }
   useEffect(() => {
     function hide() {
       if (document.hidden) v.pause();
@@ -127,15 +129,17 @@ export default function Studio() {
             ? t.wins % 5
               ? "happy"
               : "celebrate"
-            : state === "idle"
-              ? "wave"
-              : t.retry
-                ? "retry"
-                : t.pending
-                  ? "curious"
-                  : state === "responding"
-                    ? "point"
-                    : "idle";
+            : t.done
+              ? "idle"
+              : state === "idle"
+                ? "wave"
+                : t.retry
+                  ? "retry"
+                  : t.pending
+                    ? "curious"
+                    : state === "responding"
+                      ? "point"
+                      : "idle";
   function show(name: string) {
     if (active) v.pause();
     open(name);
@@ -157,20 +161,33 @@ export default function Studio() {
       </header>
       <section>
         <span>
-          {["Beginner", "Intermediate", "Advanced"][t.level - 1]} · Level{" "}
-          {t.level}
+          {names[t.level - 1]} · Level {t.level}
         </span>
         <button onClick={() => show("Progress")}>
-          <Trophy size={17} /> Today {count}/5{" "}
+          <Trophy size={17} /> Today {Math.min(count, 5)}/5{" "}
           <progress max={5} value={count} />
         </button>
       </section>
+      <div className="lesson">
+        {t.done
+          ? "Course complete"
+          : t.step < 6
+            ? "Welcome · " + (t.step + 1) + " of 6"
+            : t.opening
+              ? "Warm-up"
+              : "Lesson " + (t.index + 1) + " of " + stages[t.level - 1].length}
+      </div>
       <Bird pose={pose} />
       <small role="status">
         {message ||
           {
-            idle: "Meet Mithu",
+            idle: t.done
+              ? "Course complete"
+              : t.step === 0
+                ? "Meet Mithu"
+                : "Welcome back",
             speaking: "Mithu is speaking",
+            requesting: "Requesting microphone…",
             listening: "Mic on · Listening",
             processing: "Thinking…",
             responding: "Getting ready…",
@@ -180,8 +197,48 @@ export default function Studio() {
           }[state]}
       </small>
       <h1 aria-live="polite">{line}</h1>
-      {t.hint && <p lang={lang}>{t.hint}</p>}
-      {!allowed && (
+      {t.hint && (
+        <p className="translation" lang={lang}>
+          {t.hint}
+        </p>
+      )}
+      {notice && (
+        <p className="notice" role="status">
+          {notice}
+        </p>
+      )}
+      {!t.saved && (
+        <p role="alert">Progress cannot be saved here. Keep this tab open.</p>
+      )}
+      {t.step === 0 && !t.pending && (
+        <div className="choices">
+          {["मराठी", "हिंदी", "English"].map((x) => (
+            <button key={x} onClick={() => submit(x)}>
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
+      {t.step === 5 && !t.pending && (
+        <div className="choices">
+          {names.map((x) => (
+            <button key={x} onClick={() => submit(x)}>
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
+      {t.step > 0 && t.step < 5 && !t.pending && (
+        <button className="skip" onClick={() => submit("skip")}>
+          Skip this question
+        </button>
+      )}
+      {t.done && (
+        <button className="primary rewards" onClick={() => show("Progress")}>
+          View badges
+        </button>
+      )}
+      {!allowed && !t.done && (
         <label>
           <input
             type="checkbox"
@@ -191,8 +248,11 @@ export default function Studio() {
               consent(true);
             }}
           />{" "}
-          I’m an adult or a supervising guardian and agree to voice practice. My
-          browser may send speech to its service. Use a nickname or say “skip”.
+          {lang === "mr"
+            ? "मी प्रौढ किंवा सोबत असलेला पालक आहे आणि आवाजाच्या सरावाला संमती देतो. ब्राउझर आवाज त्याच्या सेवेकडे पाठवू शकतो. टोपणनाव वापरा किंवा प्रश्न वगळा. इथे फक्त निनावी प्रगती जतन होते."
+            : lang === "hi"
+              ? "मैं वयस्क या साथ मौजूद अभिभावक हूँ और बोलने के अभ्यास की अनुमति देता हूँ। ब्राउज़र आवाज़ अपनी सेवा को भेज सकता है। उपनाम लें या सवाल छोड़ें। यहाँ सिर्फ़ अनाम प्रगति सहेजी जाती है।"
+              : "I’m an adult or a supervising guardian and agree to voice practice. My browser may send speech to its service. Use a nickname or say “skip”. Only anonymous progress is saved on this device."}
         </label>
       )}
       <div className="actions">
@@ -201,17 +261,19 @@ export default function Studio() {
         </button>
         <button
           className="primary"
-          disabled={!allowed && !active}
+          disabled={(!allowed || t.done) && !active}
           onClick={() => (active ? v.pause() : play())}
         >
           {active ? <Pause /> : state === "paused" ? <Play /> : <Mic />}
           {active
             ? "Pause"
-            : state === "idle"
-              ? "Start speaking"
-              : state === "error"
-                ? "Retry voice"
-                : "Resume"}
+            : t.done
+              ? "Finished"
+              : state === "idle"
+                ? "Start speaking"
+                : state === "error"
+                  ? "Retry voice"
+                  : "Resume"}
         </button>
         <button
           onClick={() => {
@@ -223,30 +285,33 @@ export default function Studio() {
           {rate}×
         </button>
       </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (draft.trim()) {
-            v.muted = !allowed;
-            v.answer(draft);
-            type("");
-          }
-        }}
-      >
-        <input
-          aria-label="Answer"
-          maxLength={180}
-          value={draft}
-          onFocus={() => {
-            if (active) v.pause();
+      {!t.done && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (draft.trim()) {
+              submit(draft);
+            }
           }}
-          onChange={(e) => type(e.target.value)}
-          placeholder="Type an answer instead…"
-        />
-        <button aria-label="Send answer">
-          <Send size={19} />
-        </button>
-      </form>
+        >
+          <input
+            aria-label="Answer"
+            maxLength={180}
+            value={draft}
+            onFocus={() => {
+              if (active) v.pause();
+            }}
+            onChange={(e) => {
+              if (active) v.pause();
+              type(e.target.value);
+            }}
+            placeholder="Type an answer instead…"
+          />
+          <button aria-label="Send answer">
+            <Send size={19} />
+          </button>
+        </form>
+      )}
       <footer>
         <button onClick={() => show("Vocabulary")}>
           <BookOpen size={18} /> Vocabulary
@@ -274,6 +339,8 @@ export default function Studio() {
                 onChange={(e) => {
                   t.lang = e.target.value as typeof lang;
                   setLang(t.lang);
+                  v.englishMic = false;
+                  warn("");
                 }}
               >
                 <option value="mr">मराठी</option>
@@ -281,6 +348,36 @@ export default function Studio() {
                 <option value="en">English only</option>
               </select>
             </label>
+            <label>
+              <input
+                type="checkbox"
+                key={String(v.englishMic)}
+                defaultChecked={v.englishMic}
+                onChange={(e) => {
+                  v.englishMic = e.target.checked;
+                  warn("");
+                }}
+              />{" "}
+              Use English microphone input for onboarding
+            </label>
+            <button
+              onClick={() => {
+                if (
+                  confirm("Erase Studio progress and badges on this device?")
+                ) {
+                  try {
+                    const db = local();
+                    if (!db) throw Error();
+                    db.removeItem(key);
+                    location.reload();
+                  } catch {
+                    alert("Unable to access device storage.");
+                  }
+                }
+              }}
+            >
+              Erase Studio progress
+            </button>
             <button
               onClick={() => {
                 v.pause("idle");
@@ -292,10 +389,33 @@ export default function Studio() {
             </button>
           </>
         ) : panel === "Progress" ? (
-          <p>
-            {count} sentences today ·{" "}
-            {count >= 5 ? "Daily star earned!" : 5 - count + " to earn a star"}
-          </p>
+          <>
+            <p>
+              {t.wins} lessons completed · {t.profile.starDays.length} daily
+              stars
+            </p>
+            {stages.map((stage, i) => (
+              <p key={i}>
+                {names[i]} ·{" "}
+                {stage.filter((a) => t.profile.completed.includes(a.id)).length}
+                /{stage.length}{" "}
+                {t.profile.badges.includes(names[i] + " speaker")
+                  ? "★ " + names[i] + " speaker"
+                  : i + 1 > t.level
+                    ? "Locked"
+                    : i + 1 < t.profile.start
+                      ? "Skipped at placement"
+                      : ""}
+              </p>
+            ))}
+            <p>Levels 4–9 · Planned, unavailable</p>
+            <p>
+              {count} lessons today ·{" "}
+              {count >= 5
+                ? "Daily star earned!"
+                : 5 - count + " to earn a star"}
+            </p>
+          </>
         ) : (
           <p>
             Repeat — say again

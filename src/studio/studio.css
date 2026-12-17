@@ -182,3 +182,50 @@ body:has(.studio) {
     padding-top: 8px;
   }
 }
+
+.studio .lesson {
+  font-size: 14px;
+  color: #406550;
+}
+.studio h1 {
+  color: #0b3829;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.studio .translation {
+  font-size: clamp(19px, 3vw, 23px);
+  color: #21583e;
+  font-weight: 650;
+  line-height: 1.55;
+}
+.studio .choices {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.studio .choices button {
+  background: #f1f7df;
+  border: 1px solid #b4c9a0;
+}
+.studio .skip,
+.studio .rewards {
+  margin: 0 auto;
+}
+.studio .notice {
+  font-size: 15px;
+  color: #723e13;
+}
+.studio .garden {
+  width: clamp(185px, 31dvh, 330px);
+}
+.studio dialog {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.studio button:focus-visible,
+.studio input:focus-visible {
+  outline: 3px solid #946412;
+  outline-offset: 3px;
+}
