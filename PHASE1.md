@@ -21,9 +21,9 @@ The original 106 KB App combined onboarding, speech, commands and lessons. The m
 
 ## Reproduce
 
-Use Node 24.24.0 and pnpm 11.25.0. package.json pins the manager and Workbox Window 7.4.1. pnpm-lock.yaml is the sole lockfile. The stale Bun lock was retired. No API credentials are needed.
+Use Node 24.24.0 and pnpm 11.25.0. package.json pins the manager and Workbox Window 7.4.1. pnpm-lock.yaml is the sole lockfile. The stale Bun lock was retired. pnpm-workspace.yaml explicitly disables install scripts for @google/genai, esbuild and protobufjs after the first preview flagged unreviewed dependency scripts. No API credentials are needed.
 
-1. Run `pnpm install --frozen-lockfile --ignore-scripts`.
+1. Run `pnpm install --frozen-lockfile`.
 2. Run `pnpm run lint`, `pnpm test` and `pnpm run build`.
 3. Run `pnpm preview --host 127.0.0.1`. Use the HTTPS preview on phones.
 
