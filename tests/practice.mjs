@@ -596,3 +596,20 @@ test("browser end before permission never triggers a second request", (ctx) => {
   assert.equal(events.at(-1), "error");
   assert.equal(events.filter((x) => x === "requesting").length, 1);
 });
+
+
+test("correct spoken answers advance even with zero ASR confidence", () => {
+  const t = begin(memory());
+  assert.ok(t.reply("I'm fine", 0).success);
+  assert.equal(t.pending, "");
+  assert.ok(t.reply("goodnight", 0.1).success);
+  assert.equal(t.pending, "");
+  assert.equal(t.wins, 2);
+});
+test("uncertain incorrect answer cannot earn credit by confirmation", () => {
+  const t = begin(memory());
+  t.reply("wrong answer", 0.1);
+  assert.ok(t.pending);
+  assert.equal(t.reply("yes", 0).success, false);
+  assert.equal(t.wins, 0);
+});
